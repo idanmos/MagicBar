@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+        Settings.shared.migrateToVisibleFrameCenteredPlacementIfNeeded()
 
         overlayController = OverlayController()
         overlayController?.install()
@@ -28,6 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let menu = NSMenu()
         menu.addItem(NSMenuItem(title: "Preferences...", action: #selector(openPreferences), keyEquivalent: ","))
         menu.addItem(NSMenuItem(title: "Refresh Bars", action: #selector(refreshBars), keyEquivalent: "r"))
+        menu.addItem(NSMenuItem(title: "Center All Bars", action: #selector(centerAllBars), keyEquivalent: "0"))
         menu.addItem(NSMenuItem(title: "Show Hidden Bars", action: #selector(showHiddenBars), keyEquivalent: ""))
         menu.addItem(NSMenuItem(title: "Request Accessibility Permission", action: #selector(requestAccessibilityPermission), keyEquivalent: ""))
         menu.addItem(NSMenuItem.separator())
@@ -70,6 +72,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func showHiddenBars() {
         Settings.shared.showAllDisplays()
+        overlayController?.rebuild()
+    }
+
+    @objc private func centerAllBars() {
+        Settings.shared.resetAllHorizontalPositions()
         overlayController?.rebuild()
     }
 

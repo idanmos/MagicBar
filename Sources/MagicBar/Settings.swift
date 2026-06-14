@@ -17,6 +17,7 @@ final class Settings {
     private let pinnedAppsKey = "pinnedApps"
     private let displayPositionPrefix = "displayPosition."
     private let hiddenDisplayKeysKey = "hiddenDisplayKeys"
+    private let didMigrateVisibleFrameCenteredPlacementKey = "didMigrateVisibleFrameCenteredPlacement"
 
     var showOnPrimaryScreen: Bool {
         get { defaults.bool(forKey: showOnPrimaryScreenKey) }
@@ -66,6 +67,18 @@ final class Settings {
 
     func setHorizontalPosition(_ position: MagicBarHorizontalPosition, for displayKey: String) {
         defaults.set(position.rawValue, forKey: displayPositionPrefix + displayKey)
+    }
+
+    func resetAllHorizontalPositions() {
+        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(displayPositionPrefix) {
+            defaults.removeObject(forKey: key)
+        }
+    }
+
+    func migrateToVisibleFrameCenteredPlacementIfNeeded() {
+        guard !defaults.bool(forKey: didMigrateVisibleFrameCenteredPlacementKey) else { return }
+        resetAllHorizontalPositions()
+        defaults.set(true, forKey: didMigrateVisibleFrameCenteredPlacementKey)
     }
 
     var hiddenDisplayKeys: Set<String> {

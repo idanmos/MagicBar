@@ -81,6 +81,7 @@ final class MagicBarWindow: NSPanel {
         menu.addItem(menuItem("Snap Bottom Left", action: #selector(snapBottomLeft)))
         menu.addItem(menuItem("Snap Bottom Center", action: #selector(snapBottomCenter)))
         menu.addItem(menuItem("Snap Bottom Right", action: #selector(snapBottomRight)))
+        menu.addItem(menuItem("Center All Bars", action: #selector(centerAllBars)))
         menu.addItem(NSMenuItem.separator())
         menu.addItem(menuItem("Hide This Bar", action: #selector(hideThisBar)))
         menu.addItem(menuItem("Show All Hidden Bars", action: #selector(showAllHiddenBars)))
@@ -112,6 +113,11 @@ final class MagicBarWindow: NSPanel {
 
     @objc private func snapBottomRight() {
         snap(to: .right)
+    }
+
+    @objc private func centerAllBars() {
+        Settings.shared.resetAllHorizontalPositions()
+        onRequestRebuild()
     }
 
     @objc private func hideThisBar() {
