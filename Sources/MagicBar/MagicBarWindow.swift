@@ -9,17 +9,18 @@ final class MagicBarWindow: NSPanel {
 
     init(screen: NSScreen, displayIndex: Int, onRequestRebuild: @escaping () -> Void) {
         let visibleFrame = screen.visibleFrame
-        let metrics = Settings.shared.metrics(for: visibleFrame)
+        let displayKey = Self.displayKey(for: screen, displayIndex: displayIndex)
+        let showsTouchBar = Settings.shared.isTouchBarVisible(for: displayKey)
+        let metrics = Settings.shared.metrics(for: visibleFrame, displayKey: displayKey, showsTouchBar: showsTouchBar)
         let width = metrics.width
         let height = metrics.height
-        let displayKey = Self.displayKey(for: screen, displayIndex: displayIndex)
         let position = Settings.shared.horizontalPosition(for: displayKey)
         let x = Self.originX(for: position, screen: screen, width: width)
         let y = visibleFrame.minY + bottomInset
 
         self.displayKey = displayKey
         self.onRequestRebuild = onRequestRebuild
-        barView = MagicBarView(metrics: metrics)
+        barView = MagicBarView(displayKey: displayKey, metrics: metrics)
 
         super.init(
             contentRect: NSRect(x: x, y: y, width: width, height: height),
@@ -89,12 +90,12 @@ final class MagicBarWindow: NSPanel {
         for mode in MagicBarSizeMode.allCases {
             let item = menuItem("Size: \(mode.displayName)", action: #selector(setSizeMode(_:)))
             item.representedObject = mode.rawValue
-            item.state = Settings.shared.sizeMode == mode ? .on : .off
+            item.state = Settings.shared.sizeMode(for: displayKey) == mode ? .on : .off
             menu.addItem(item)
         }
         menu.addItem(NSMenuItem.separator())
         menu.addItem(menuItem(
-            Settings.shared.showContextStrip ? "Hide Touch Bar" : "Show Touch Bar",
+            Settings.shared.isTouchBarVisible(for: displayKey) ? "Hide Touch Bar" : "Show Touch Bar",
             action: #selector(toggleCommandStrip)
         ))
         menu.addItem(menuItem("Hide This Bar", action: #selector(hideThisBar)))
@@ -143,7 +144,7 @@ final class MagicBarWindow: NSPanel {
     }
 
     @objc private func toggleCommandStrip() {
-        Settings.shared.showContextStrip.toggle()
+        Settings.shared.setTouchBarVisible(!Settings.shared.isTouchBarVisible(for: displayKey), for: displayKey)
         onRequestRebuild()
     }
 
@@ -153,7 +154,7 @@ final class MagicBarWindow: NSPanel {
             let mode = MagicBarSizeMode(rawValue: value)
         else { return }
 
-        Settings.shared.sizeMode = mode
+        Settings.shared.setSizeMode(mode, for: displayKey)
         onRequestRebuild()
     }
 

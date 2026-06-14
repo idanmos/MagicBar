@@ -48,6 +48,8 @@ final class Settings {
     private let sizeModeKey = "sizeMode"
     private let pinnedAppsKey = "pinnedApps"
     private let displayPositionPrefix = "displayPosition."
+    private let displaySizeModePrefix = "displaySizeMode."
+    private let displayTouchBarPrefix = "displayTouchBar."
     private let hiddenDisplayKeysKey = "hiddenDisplayKeys"
     private let didMigrateVisibleFrameCenteredPlacementKey = "didMigrateVisibleFrameCenteredPlacement"
     private let didMigratePhysicalFrameCenteredPlacementKey = "didMigratePhysicalFrameCenteredPlacement"
@@ -93,6 +95,8 @@ final class Settings {
         showAllDisplays()
         sizeMode = .proportional
         showContextStrip = true
+        resetAllDisplaySizeModes()
+        resetAllDisplayTouchBarVisibility()
     }
 
     var pinnedAppBundleIDs: [String] {
@@ -127,8 +131,47 @@ final class Settings {
         defaults.set(position.rawValue, forKey: displayPositionPrefix + displayKey)
     }
 
+    func sizeMode(for displayKey: String) -> MagicBarSizeMode {
+        guard
+            let value = defaults.string(forKey: displaySizeModePrefix + displayKey),
+            let mode = MagicBarSizeMode(rawValue: value)
+        else {
+            return sizeMode
+        }
+
+        return mode
+    }
+
+    func setSizeMode(_ mode: MagicBarSizeMode, for displayKey: String) {
+        defaults.set(mode.rawValue, forKey: displaySizeModePrefix + displayKey)
+    }
+
+    func isTouchBarVisible(for displayKey: String) -> Bool {
+        let key = displayTouchBarPrefix + displayKey
+        guard defaults.object(forKey: key) != nil else {
+            return showContextStrip
+        }
+        return defaults.bool(forKey: key)
+    }
+
+    func setTouchBarVisible(_ visible: Bool, for displayKey: String) {
+        defaults.set(visible, forKey: displayTouchBarPrefix + displayKey)
+    }
+
     func resetAllHorizontalPositions() {
         for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(displayPositionPrefix) {
+            defaults.removeObject(forKey: key)
+        }
+    }
+
+    func resetAllDisplaySizeModes() {
+        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(displaySizeModePrefix) {
+            defaults.removeObject(forKey: key)
+        }
+    }
+
+    func resetAllDisplayTouchBarVisibility() {
+        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(displayTouchBarPrefix) {
             defaults.removeObject(forKey: key)
         }
     }
@@ -168,9 +211,9 @@ final class Settings {
         hiddenDisplayKeys = []
     }
 
-    func metrics(for visibleFrame: CGRect) -> MagicBarMetrics {
+    func metrics(for visibleFrame: CGRect, displayKey: String, showsTouchBar: Bool) -> MagicBarMetrics {
         let usableWidth = max(visibleFrame.width, 640)
-        let mode = sizeMode
+        let mode = sizeMode(for: displayKey)
 
         let width: CGFloat
         let height: CGFloat
@@ -183,7 +226,10 @@ final class Settings {
 
         switch mode {
         case .proportional:
-            width = min(max(usableWidth * 0.72, 760), min(1120, usableWidth - 56))
+            let ratio: CGFloat = showsTouchBar ? 0.72 : 0.46
+            let minimum: CGFloat = showsTouchBar ? 760 : 420
+            let maximum: CGFloat = showsTouchBar ? 1120 : 760
+            width = min(max(usableWidth * ratio, minimum), min(maximum, usableWidth - 56))
             height = usableWidth < 1500 ? 68 : 74
             cornerRadius = height * 0.26
             appContainerSize = CGSize(width: height * 0.68, height: height * 0.76)
@@ -192,7 +238,7 @@ final class Settings {
             commandHeight = height * 0.44
             commandMinWidth = usableWidth < 1500 ? 46 : 52
         case .small:
-            width = min(820, usableWidth - 56)
+            width = min(showsTouchBar ? 820 : 460, usableWidth - 56)
             height = 62
             cornerRadius = 16
             appContainerSize = CGSize(width: 40, height: 46)
@@ -201,7 +247,7 @@ final class Settings {
             commandHeight = 30
             commandMinWidth = 46
         case .medium:
-            width = min(980, usableWidth - 56)
+            width = min(showsTouchBar ? 980 : 560, usableWidth - 56)
             height = 72
             cornerRadius = 19
             appContainerSize = CGSize(width: 48, height: 54)
@@ -210,7 +256,7 @@ final class Settings {
             commandHeight = 34
             commandMinWidth = 52
         case .large:
-            width = min(1240, usableWidth - 56)
+            width = min(showsTouchBar ? 1240 : 700, usableWidth - 56)
             height = 86
             cornerRadius = 22
             appContainerSize = CGSize(width: 58, height: 66)

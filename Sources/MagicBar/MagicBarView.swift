@@ -2,6 +2,7 @@ import AppKit
 
 @MainActor
 final class MagicBarView: NSVisualEffectView {
+    private let displayKey: String
     private let metrics: MagicBarMetrics
     private let contextLabel = NSTextField(labelWithString: "")
     private let appStack = NSStackView()
@@ -14,7 +15,8 @@ final class MagicBarView: NSVisualEffectView {
         }
     }
 
-    init(metrics: MagicBarMetrics) {
+    init(displayKey: String, metrics: MagicBarMetrics) {
+        self.displayKey = displayKey
         self.metrics = metrics
         super.init(frame: .zero)
 
@@ -108,7 +110,7 @@ final class MagicBarView: NSVisualEffectView {
     private func reloadApps() {
         appStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
 
-        let limit = Settings.shared.showContextStrip ? 14 : 22
+        let limit = Settings.shared.isTouchBarVisible(for: displayKey) ? 14 : 22
         for app in AppCatalog.visibleApps(limit: limit) {
             appStack.addArrangedSubview(appButton(for: app))
         }
@@ -117,7 +119,7 @@ final class MagicBarView: NSVisualEffectView {
     private func reloadCommands() {
         controlStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
 
-        guard Settings.shared.showContextStrip else {
+        guard Settings.shared.isTouchBarVisible(for: displayKey) else {
             contextLabel.stringValue = ""
             return
         }
