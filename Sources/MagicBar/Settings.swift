@@ -50,6 +50,7 @@ final class Settings {
     private let displayPositionPrefix = "displayPosition."
     private let hiddenDisplayKeysKey = "hiddenDisplayKeys"
     private let didMigrateVisibleFrameCenteredPlacementKey = "didMigrateVisibleFrameCenteredPlacement"
+    private let didMigratePhysicalFrameCenteredPlacementKey = "didMigratePhysicalFrameCenteredPlacement"
 
     var showOnPrimaryScreen: Bool {
         get { defaults.bool(forKey: showOnPrimaryScreenKey) }
@@ -136,6 +137,12 @@ final class Settings {
         guard !defaults.bool(forKey: didMigrateVisibleFrameCenteredPlacementKey) else { return }
         resetAllHorizontalPositions()
         defaults.set(true, forKey: didMigrateVisibleFrameCenteredPlacementKey)
+    }
+
+    func migrateToPhysicalFrameCenteredPlacementIfNeeded() {
+        guard !defaults.bool(forKey: didMigratePhysicalFrameCenteredPlacementKey) else { return }
+        resetAllHorizontalPositions()
+        defaults.set(true, forKey: didMigratePhysicalFrameCenteredPlacementKey)
     }
 
     var hiddenDisplayKeys: Set<String> {

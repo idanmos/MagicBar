@@ -14,12 +14,12 @@ final class MagicBarWindow: NSPanel {
         let height = metrics.height
         let displayKey = Self.displayKey(for: screen, displayIndex: displayIndex)
         let position = Settings.shared.horizontalPosition(for: displayKey)
-        let x = Self.originX(for: position, visibleFrame: visibleFrame, width: width)
+        let x = Self.originX(for: position, screen: screen, width: width)
         let y = visibleFrame.minY + bottomInset
 
         self.displayKey = displayKey
         self.onRequestRebuild = onRequestRebuild
-        barView = MagicBarView(displayIndex: displayIndex, metrics: metrics)
+        barView = MagicBarView(metrics: metrics)
 
         super.init(
             contentRect: NSRect(x: x, y: y, width: width, height: height),
@@ -71,29 +71,33 @@ final class MagicBarWindow: NSPanel {
 
         Settings.shared.setHorizontalPosition(position, for: displayKey)
         setFrameOrigin(NSPoint(
-            x: Self.originX(for: position, visibleFrame: visibleFrame, width: frame.width),
+            x: Self.originX(for: position, screen: targetScreen, width: frame.width),
             y: visibleFrame.minY + bottomInset
         ))
     }
 
     private func barMenu() -> NSMenu {
         let menu = NSMenu(title: "MagicBar")
-        menu.addItem(menuItem("Snap Bottom Left", action: #selector(snapBottomLeft)))
-        menu.addItem(menuItem("Snap Bottom Center", action: #selector(snapBottomCenter)))
-        menu.addItem(menuItem("Snap Bottom Right", action: #selector(snapBottomRight)))
+        menu.addItem(menuItem("Snap to Bottom Left", action: #selector(snapBottomLeft)))
+        menu.addItem(menuItem("Snap to Bottom Center", action: #selector(snapBottomCenter)))
+        menu.addItem(menuItem("Snap to Bottom Right", action: #selector(snapBottomRight)))
         menu.addItem(menuItem("Center All Bars", action: #selector(centerAllBars)))
         menu.addItem(NSMenuItem.separator())
-        menu.addItem(sizeMenu())
-        menu.addItem(menuItem("Automatic Size", action: #selector(useProportionalSize)))
-        menu.addItem(NSMenuItem.separator())
-        menu.addItem(menuItem("Hide This Bar", action: #selector(hideThisBar)))
-        menu.addItem(menuItem("Show All Hidden Bars", action: #selector(showAllHiddenBars)))
-        menu.addItem(menuItem("Reset Layout", action: #selector(resetLayout)))
+        for mode in MagicBarSizeMode.allCases {
+            let item = menuItem("Size: \(mode.displayName)", action: #selector(setSizeMode(_:)))
+            item.representedObject = mode.rawValue
+            item.state = Settings.shared.sizeMode == mode ? .on : .off
+            menu.addItem(item)
+        }
         menu.addItem(NSMenuItem.separator())
         menu.addItem(menuItem(
             Settings.shared.showContextStrip ? "Hide Command Strip" : "Show Command Strip",
             action: #selector(toggleCommandStrip)
         ))
+        menu.addItem(menuItem("Hide This Bar", action: #selector(hideThisBar)))
+        menu.addItem(menuItem("Show All Bars", action: #selector(showAllHiddenBars)))
+        menu.addItem(NSMenuItem.separator())
+        menu.addItem(menuItem("Reset Layout", action: #selector(resetLayout)))
         return menu
     }
 
@@ -140,21 +144,6 @@ final class MagicBarWindow: NSPanel {
         onRequestRebuild()
     }
 
-    private func sizeMenu() -> NSMenuItem {
-        let item = NSMenuItem(title: "Size", action: nil, keyEquivalent: "")
-        let submenu = NSMenu(title: "Size")
-
-        for mode in MagicBarSizeMode.allCases {
-            let modeItem = menuItem(mode.displayName, action: #selector(setSizeMode(_:)))
-            modeItem.representedObject = mode.rawValue
-            modeItem.state = Settings.shared.sizeMode == mode ? .on : .off
-            submenu.addItem(modeItem)
-        }
-
-        item.submenu = submenu
-        return item
-    }
-
     @objc private func setSizeMode(_ sender: NSMenuItem) {
         guard
             let value = sender.representedObject as? String,
@@ -165,22 +154,21 @@ final class MagicBarWindow: NSPanel {
         onRequestRebuild()
     }
 
-    @objc private func useProportionalSize() {
-        Settings.shared.sizeMode = .proportional
-        onRequestRebuild()
-    }
-
-    private static func originX(for position: MagicBarHorizontalPosition, visibleFrame: NSRect, width: CGFloat) -> CGFloat {
+    private static func originX(for position: MagicBarHorizontalPosition, screen: NSScreen, width: CGFloat) -> CGFloat {
         let inset: CGFloat = 28
+        let visibleFrame = screen.visibleFrame
+        let unclampedX: CGFloat
 
         switch position {
         case .left:
-            return visibleFrame.minX + inset
+            unclampedX = visibleFrame.minX + inset
         case .center:
-            return visibleFrame.midX - width / 2
+            unclampedX = screen.frame.midX - width / 2
         case .right:
-            return visibleFrame.maxX - width - inset
+            unclampedX = visibleFrame.maxX - width - inset
         }
+
+        return min(max(unclampedX, visibleFrame.minX + inset), visibleFrame.maxX - width - inset)
     }
 
     static func displayKey(for screen: NSScreen, displayIndex: Int) -> String {

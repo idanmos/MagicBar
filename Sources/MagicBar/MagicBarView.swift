@@ -2,16 +2,13 @@ import AppKit
 
 @MainActor
 final class MagicBarView: NSVisualEffectView {
-    private let displayIndex: Int
     private let metrics: MagicBarMetrics
-    private let displayLabel = NSTextField(labelWithString: "")
     private let contextLabel = NSTextField(labelWithString: "")
     private let appStack = NSStackView()
     private let controlStack = NSStackView()
     var onBackgroundDragEnded: (() -> Void)?
 
-    init(displayIndex: Int, metrics: MagicBarMetrics) {
-        self.displayIndex = displayIndex
+    init(metrics: MagicBarMetrics) {
         self.metrics = metrics
         super.init(frame: .zero)
 
@@ -36,7 +33,6 @@ final class MagicBarView: NSVisualEffectView {
     }
 
     func reload() {
-        displayLabel.stringValue = "D\(displayIndex)"
         reloadApps()
         reloadCommands()
     }
@@ -48,11 +44,6 @@ final class MagicBarView: NSVisualEffectView {
         root.spacing = 12
         root.edgeInsets = NSEdgeInsets(top: 8, left: 12, bottom: 8, right: 12)
         root.translatesAutoresizingMaskIntoConstraints = false
-
-        displayLabel.font = .systemFont(ofSize: 12, weight: .semibold)
-        displayLabel.textColor = .secondaryLabelColor
-        displayLabel.alignment = .center
-        displayLabel.setContentHuggingPriority(.required, for: .horizontal)
 
         appStack.orientation = .horizontal
         appStack.alignment = .centerY
@@ -70,7 +61,6 @@ final class MagicBarView: NSVisualEffectView {
         controlStack.setHuggingPriority(.required, for: .horizontal)
 
         addSubview(root)
-        root.addArrangedSubview(displayBadge())
         root.addArrangedSubview(appStack)
         root.addArrangedSubview(separator())
         root.addArrangedSubview(contextLabel)
@@ -107,26 +97,6 @@ final class MagicBarView: NSVisualEffectView {
         for command in CommandStrip.commands(for: activeApp) {
             controlStack.addArrangedSubview(commandButton(command))
         }
-    }
-
-    private func displayBadge() -> NSView {
-        let box = NSView()
-        box.wantsLayer = true
-        box.layer?.cornerRadius = 12
-        box.layer?.backgroundColor = NSColor.controlAccentColor.withAlphaComponent(0.18).cgColor
-        box.translatesAutoresizingMaskIntoConstraints = false
-
-        displayLabel.translatesAutoresizingMaskIntoConstraints = false
-        box.addSubview(displayLabel)
-
-        NSLayoutConstraint.activate([
-            box.widthAnchor.constraint(equalToConstant: 36),
-            box.heightAnchor.constraint(equalToConstant: 28),
-            displayLabel.centerXAnchor.constraint(equalTo: box.centerXAnchor),
-            displayLabel.centerYAnchor.constraint(equalTo: box.centerYAnchor)
-        ])
-
-        return box
     }
 
     private func appButton(for app: AppItem) -> NSView {

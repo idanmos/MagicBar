@@ -9,6 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         Settings.shared.migrateToVisibleFrameCenteredPlacementIfNeeded()
+        Settings.shared.migrateToPhysicalFrameCenteredPlacementIfNeeded()
 
         overlayController = OverlayController()
         overlayController?.install()

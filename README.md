@@ -24,7 +24,7 @@ open dist/MagicBar.app
 - Opens bottom-centered on each display using the display's visible usable bounds.
 - Lets you drag the bar background and snap it to bottom-left, bottom-center, or bottom-right.
 - Supports Automatic, Small, Medium, and Large sizing. Automatic is the default and scales from each display's usable width.
-- Provides a bar-level right-click menu for snap position, centering all bars, resizing, hiding this bar, showing hidden bars, resetting layout, and command strip visibility.
+- Provides a bar-level right-click menu for snap position, centering all bars, resizing, hiding/showing bars, resetting layout, and command strip visibility.
 - Lists pinned apps first, then currently running regular apps.
 - Launches pinned apps or activates running apps when clicked.
 - Supports right-click app actions: open, pin, unpin, hide, quit, and force quit.
