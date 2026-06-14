@@ -42,6 +42,9 @@ final class MagicBarWindow: NSPanel {
         barView.onBackgroundDragEnded = { [weak self] in
             self?.snapToNearestBottomSlot()
         }
+        barView.onPinnedAppsChanged = { [weak self] in
+            self?.onRequestRebuild()
+        }
         barView.barMenuProvider = { [weak self] in
             self?.barMenu() ?? NSMenu(title: "MagicBar")
         }
@@ -95,6 +98,8 @@ final class MagicBarWindow: NSPanel {
             item.state = Settings.shared.sizeMode(for: displayKey) == mode ? .on : .off
             menu.addItem(item)
         }
+        menu.addItem(NSMenuItem.separator())
+        menu.addItem(menuItem("Add App from Applications...", action: #selector(addAppFromApplications)))
         menu.addItem(NSMenuItem.separator())
         menu.addItem(menuItem(
             Settings.shared.isTouchBarVisible(for: displayKey) ? "Hide Touch Bar" : "Show Touch Bar",
@@ -158,6 +163,14 @@ final class MagicBarWindow: NSPanel {
 
         Settings.shared.setSizeMode(mode, for: displayKey)
         onRequestRebuild()
+    }
+
+    @objc private func addAppFromApplications() {
+        AppCatalog.chooseApplicationToPin { [weak self] bundleID in
+            guard let self, let bundleID else { return }
+            Settings.shared.pinApp(bundleID)
+            self.onRequestRebuild()
+        }
     }
 
     private static func originX(for position: MagicBarHorizontalPosition, screen: NSScreen, width: CGFloat) -> CGFloat {

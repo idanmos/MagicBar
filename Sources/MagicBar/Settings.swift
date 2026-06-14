@@ -116,6 +116,33 @@ final class Settings {
         set { defaults.set(newValue, forKey: pinnedAppsKey) }
     }
 
+    func isPinnedApp(_ bundleID: String) -> Bool {
+        pinnedAppBundleIDs.contains(bundleID)
+    }
+
+    func pinApp(_ bundleID: String) {
+        var pinned = pinnedAppBundleIDs
+        guard !pinned.contains(bundleID) else { return }
+        pinned.append(bundleID)
+        pinnedAppBundleIDs = pinned
+    }
+
+    func unpinApp(_ bundleID: String) {
+        pinnedAppBundleIDs = pinnedAppBundleIDs.filter { $0 != bundleID }
+    }
+
+    func movePinnedApp(_ bundleID: String, by offset: Int) {
+        var pinned = pinnedAppBundleIDs
+        guard let index = pinned.firstIndex(of: bundleID) else { return }
+
+        let newIndex = min(max(index + offset, pinned.startIndex), pinned.index(before: pinned.endIndex))
+        guard newIndex != index else { return }
+
+        let value = pinned.remove(at: index)
+        pinned.insert(value, at: newIndex)
+        pinnedAppBundleIDs = pinned
+    }
+
     func horizontalPosition(for displayKey: String) -> MagicBarHorizontalPosition {
         guard
             let value = defaults.string(forKey: displayPositionPrefix + displayKey),

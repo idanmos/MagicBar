@@ -1,4 +1,5 @@
 import AppKit
+import UniformTypeIdentifiers
 
 struct AppItem: Hashable {
     let bundleID: String
@@ -57,8 +58,31 @@ enum AppCatalog {
     }
 
     static func bundleIdentifier(forApplicationAt url: URL) -> String? {
-        guard url.pathExtension.lowercased() == "app" else { return nil }
-        return Bundle(url: url)?.bundleIdentifier
+        guard isAllowedApplicationURL(url) else { return nil }
+        guard let bundleID = Bundle(url: url)?.bundleIdentifier, !bundleID.isEmpty else { return nil }
+        return bundleID
+    }
+
+    static func chooseApplicationToPin(completion: @escaping (String?) -> Void) {
+        let panel = NSOpenPanel()
+        panel.title = "Choose Application"
+        panel.message = "Choose an app from Applications to add to MagicBar."
+        panel.prompt = "Add"
+        panel.directoryURL = URL(fileURLWithPath: "/Applications", isDirectory: true)
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.resolvesAliases = true
+        panel.allowedContentTypes = [.applicationBundle]
+
+        panel.begin { response in
+            guard response == .OK, let url = panel.url else {
+                completion(nil)
+                return
+            }
+
+            completion(bundleIdentifier(forApplicationAt: url))
+        }
     }
 
     static func hide(bundleID: String) {
@@ -93,5 +117,26 @@ enum AppCatalog {
 
     private static func fallbackName(for bundleID: String) -> String {
         bundleID.split(separator: ".").last.map(String.init) ?? bundleID
+    }
+
+    private static func isAllowedApplicationURL(_ url: URL) -> Bool {
+        guard url.pathExtension.lowercased() == "app" else { return false }
+
+        let selectedPath = url.resolvingSymlinksInPath().standardizedFileURL.path
+        let homeApplicationsPath = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Applications", isDirectory: true)
+            .resolvingSymlinksInPath()
+            .standardizedFileURL
+            .path
+
+        let allowedRoots = [
+            "/Applications",
+            "/System/Applications",
+            homeApplicationsPath
+        ]
+
+        return allowedRoots.contains { root in
+            selectedPath == root || selectedPath.hasPrefix(root + "/")
+        }
     }
 }

@@ -30,6 +30,8 @@ open dist/MagicBar.app
 - Launches pinned apps or activates running apps when clicked.
 - Lets you drop `.app` files onto the bar to pin them.
 - Lets you drop files or folders onto an app icon to open them with that app.
+- Lets you add apps from Applications through the bar right-click menu after validating the selected app bundle.
+- Lets you move pinned apps left or right from each app icon's right-click menu.
 - Supports right-click app actions: open, pin, unpin, hide, quit, and force quit.
 - Updates when apps launch, quit, activate, hide, or unhide.
 - Rebuilds bars when monitor layout changes.

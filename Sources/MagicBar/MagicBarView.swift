@@ -9,6 +9,7 @@ final class MagicBarView: NSVisualEffectView {
     private let controlStack = NSStackView()
     private let root = NSStackView()
     var onBackgroundDragEnded: (() -> Void)?
+    var onPinnedAppsChanged: (() -> Void)?
     var barMenuProvider: (() -> NSMenu)? {
         didSet {
             refreshBarMenus()
@@ -60,7 +61,7 @@ final class MagicBarView: NSVisualEffectView {
             pinned.append(bundleID)
         }
         Settings.shared.pinnedAppBundleIDs = pinned
-        reload()
+        onPinnedAppsChanged?()
         return true
     }
 
@@ -197,6 +198,12 @@ final class MagicBarView: NSVisualEffectView {
         menu.addItem(menuItem("Pin App", representedObject: app.bundleID, action: #selector(menuPinApp(_:))))
         menu.addItem(menuItem("Unpin App", representedObject: app.bundleID, action: #selector(menuUnpinApp(_:))))
 
+        if Settings.shared.isPinnedApp(app.bundleID) {
+            menu.addItem(NSMenuItem.separator())
+            menu.addItem(menuItem("Move Left", representedObject: app.bundleID, action: #selector(menuMovePinnedAppLeft(_:))))
+            menu.addItem(menuItem("Move Right", representedObject: app.bundleID, action: #selector(menuMovePinnedAppRight(_:))))
+        }
+
         if app.isRunning {
             menu.addItem(NSMenuItem.separator())
             menu.addItem(menuItem("Hide", representedObject: app.bundleID, action: #selector(menuHideApp(_:))))
@@ -226,17 +233,26 @@ final class MagicBarView: NSVisualEffectView {
 
     @objc private func menuPinApp(_ sender: NSMenuItem) {
         guard let bundleID = sender.representedObject as? String else { return }
-        var pinned = Settings.shared.pinnedAppBundleIDs
-        guard !pinned.contains(bundleID) else { return }
-        pinned.append(bundleID)
-        Settings.shared.pinnedAppBundleIDs = pinned
-        reload()
+        Settings.shared.pinApp(bundleID)
+        onPinnedAppsChanged?()
     }
 
     @objc private func menuUnpinApp(_ sender: NSMenuItem) {
         guard let bundleID = sender.representedObject as? String else { return }
-        Settings.shared.pinnedAppBundleIDs = Settings.shared.pinnedAppBundleIDs.filter { $0 != bundleID }
-        reload()
+        Settings.shared.unpinApp(bundleID)
+        onPinnedAppsChanged?()
+    }
+
+    @objc private func menuMovePinnedAppLeft(_ sender: NSMenuItem) {
+        guard let bundleID = sender.representedObject as? String else { return }
+        Settings.shared.movePinnedApp(bundleID, by: -1)
+        onPinnedAppsChanged?()
+    }
+
+    @objc private func menuMovePinnedAppRight(_ sender: NSMenuItem) {
+        guard let bundleID = sender.representedObject as? String else { return }
+        Settings.shared.movePinnedApp(bundleID, by: 1)
+        onPinnedAppsChanged?()
     }
 
     @objc private func menuHideApp(_ sender: NSMenuItem) {
