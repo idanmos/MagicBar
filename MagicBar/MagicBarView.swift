@@ -79,8 +79,8 @@ final class MagicBarView: NSVisualEffectView {
     private func setupLayout() {
         root.orientation = .horizontal
         root.alignment = .centerY
-        root.spacing = 12
-        root.edgeInsets = NSEdgeInsets(top: 8, left: 12, bottom: 8, right: 12)
+        root.spacing = 10
+        root.edgeInsets = NSEdgeInsets(top: 5, left: 12, bottom: 5, right: 12)
         root.translatesAutoresizingMaskIntoConstraints = false
 
         appStack.orientation = .horizontal
@@ -177,7 +177,7 @@ final class MagicBarView: NSVisualEffectView {
         }
         container.translatesAutoresizingMaskIntoConstraints = false
         container.wantsLayer = true
-        container.layer?.cornerRadius = 12
+        container.layer?.cornerRadius = metrics.appContainerSize.height * 0.24
 
         if app.isActive {
             container.layer?.backgroundColor = NSColor.controlAccentColor.withAlphaComponent(0.18).cgColor
@@ -216,11 +216,11 @@ final class MagicBarView: NSVisualEffectView {
         NSLayoutConstraint.activate([
             container.widthAnchor.constraint(equalToConstant: metrics.appContainerSize.width),
             container.heightAnchor.constraint(equalToConstant: metrics.appContainerSize.height),
-            button.topAnchor.constraint(equalTo: container.topAnchor, constant: 4),
+            button.topAnchor.constraint(equalTo: container.topAnchor, constant: 3),
             button.centerXAnchor.constraint(equalTo: container.centerXAnchor),
             button.widthAnchor.constraint(equalToConstant: metrics.appIconSize),
             button.heightAnchor.constraint(equalToConstant: metrics.appIconSize),
-            indicator.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -3),
+            indicator.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -2),
             indicator.centerXAnchor.constraint(equalTo: container.centerXAnchor),
             indicator.widthAnchor.constraint(equalToConstant: app.isActive ? 14 : 5),
             indicator.heightAnchor.constraint(equalToConstant: 4)

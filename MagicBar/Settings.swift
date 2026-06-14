@@ -493,40 +493,40 @@ final class Settings {
             let minimum: CGFloat = showsTouchBar ? 760 : 420
             let maximum: CGFloat = showsTouchBar ? 1120 : 760
             width = min(max(usableWidth * ratio, minimum), min(maximum, usableWidth - 56))
-            height = usableWidth < 1500 ? 68 : 74
-            cornerRadius = height * 0.26
-            appContainerSize = CGSize(width: height * 0.68, height: height * 0.76)
-            appIconSize = height * 0.55
-            appSpacing = usableWidth < 1500 ? 6 : 8
-            commandHeight = height * 0.44
-            commandMinWidth = usableWidth < 1500 ? 46 : 52
+            height = usableWidth < 1500 ? 58 : 62
+            cornerRadius = height * 0.23
+            appContainerSize = CGSize(width: height * 0.78, height: height * 0.84)
+            appIconSize = height * 0.68
+            appSpacing = usableWidth < 1500 ? 5 : 7
+            commandHeight = height * 0.42
+            commandMinWidth = usableWidth < 1500 ? 42 : 48
         case .small:
-            width = min(showsTouchBar ? 820 : 460, usableWidth - 56)
-            height = 62
-            cornerRadius = 16
-            appContainerSize = CGSize(width: 40, height: 46)
-            appIconSize = 32
-            appSpacing = 5
-            commandHeight = 30
-            commandMinWidth = 46
+            width = min(showsTouchBar ? 760 : 430, usableWidth - 56)
+            height = 52
+            cornerRadius = 12
+            appContainerSize = CGSize(width: 40, height: 44)
+            appIconSize = 36
+            appSpacing = 4
+            commandHeight = 24
+            commandMinWidth = 40
         case .medium:
-            width = min(showsTouchBar ? 980 : 560, usableWidth - 56)
+            width = min(showsTouchBar ? 920 : 520, usableWidth - 56)
+            height = 62
+            cornerRadius = 15
+            appContainerSize = CGSize(width: 48, height: 52)
+            appIconSize = 42
+            appSpacing = 6
+            commandHeight = 28
+            commandMinWidth = 48
+        case .large:
+            width = min(showsTouchBar ? 1120 : 620, usableWidth - 56)
             height = 72
-            cornerRadius = 19
-            appContainerSize = CGSize(width: 48, height: 54)
-            appIconSize = 40
+            cornerRadius = 18
+            appContainerSize = CGSize(width: 58, height: 62)
+            appIconSize = 52
             appSpacing = 8
             commandHeight = 34
-            commandMinWidth = 52
-        case .large:
-            width = min(showsTouchBar ? 1240 : 700, usableWidth - 56)
-            height = 86
-            cornerRadius = 22
-            appContainerSize = CGSize(width: 58, height: 66)
-            appIconSize = 48
-            appSpacing = 10
-            commandHeight = 40
-            commandMinWidth = 60
+            commandMinWidth = 56
         }
 
         return MagicBarMetrics(
