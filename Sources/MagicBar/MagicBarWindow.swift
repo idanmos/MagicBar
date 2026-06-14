@@ -94,7 +94,7 @@ final class MagicBarWindow: NSPanel {
         }
         menu.addItem(NSMenuItem.separator())
         menu.addItem(menuItem(
-            Settings.shared.showContextStrip ? "Hide Command Strip" : "Show Command Strip",
+            Settings.shared.showContextStrip ? "Hide Touch Bar" : "Show Touch Bar",
             action: #selector(toggleCommandStrip)
         ))
         menu.addItem(menuItem("Hide This Bar", action: #selector(hideThisBar)))

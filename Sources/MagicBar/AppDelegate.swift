@@ -47,7 +47,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             keyEquivalent: ""
         ))
         menu.addItem(NSMenuItem(
-            title: Settings.shared.showContextStrip ? "Hide Command Strip" : "Show Command Strip",
+            title: Settings.shared.showContextStrip ? "Hide Touch Bar" : "Show Touch Bar",
             action: #selector(toggleCommandStrip),
             keyEquivalent: ""
         ))

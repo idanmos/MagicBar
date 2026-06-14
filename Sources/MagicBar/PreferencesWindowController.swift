@@ -42,7 +42,7 @@ final class PreferencesWindowController: NSWindowController {
             action: #selector(togglePrimaryDisplay(_:))
         ))
         root.addArrangedSubview(checkbox(
-            title: "Show contextual command strip",
+            title: "Show Touch Bar",
             isOn: Settings.shared.showContextStrip,
             action: #selector(toggleCommandStrip(_:))
         ))

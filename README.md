@@ -1,6 +1,6 @@
 # MagicBar
 
-MagicBar is a lightweight macOS utility for multi-monitor MacBook setups. It adds a Dock-like bottom bar to non-primary displays and pairs it with a Touch Bar-inspired command strip that changes with your current context.
+MagicBar is a lightweight macOS utility for multi-monitor MacBook setups. It adds a Dock-like bottom bar to non-primary displays and pairs it with a Touch Bar-inspired control strip that changes with your current context.
 
 ## Run
 
@@ -24,7 +24,7 @@ open dist/MagicBar.app
 - Opens bottom-centered on each display using the display's visible usable bounds.
 - Lets you drag the bar background and snap it to bottom-left, bottom-center, or bottom-right.
 - Supports Automatic, Small, Medium, and Large sizing. Automatic is the default and scales from each display's usable width.
-- Provides a bar-level right-click menu for snap position, centering all bars, resizing, hiding/showing bars, resetting layout, and command strip visibility.
+- Provides a bar-level right-click menu for snap position, centering all bars, resizing, hiding/showing bars, resetting layout, and Touch Bar visibility.
 - Lists pinned apps first, then currently running regular apps.
 - Launches pinned apps or activates running apps when clicked.
 - Lets you drop `.app` files onto the bar to pin them.
@@ -32,11 +32,11 @@ open dist/MagicBar.app
 - Supports right-click app actions: open, pin, unpin, hide, quit, and force quit.
 - Updates when apps launch, quit, activate, hide, or unhide.
 - Rebuilds bars when monitor layout changes.
-- Provides a contextual command strip inspired by Touch Bar UI patterns.
+- Provides a contextual Touch Bar inspired by the MacBook Pro Touch Bar UI pattern.
 - Includes General, Coding, Meeting, Finder, and Browser command presets.
 - Includes workspace launchers for Coding and Meeting setups.
 - Includes Accessibility-backed window snapping commands: left, right, and maximize.
-- Includes a preferences window for display behavior, compact mode, command strip visibility, and pinned app bundle IDs.
+- Includes a preferences window for display behavior, sizing, Touch Bar visibility, and pinned app bundle IDs.
 
 ## Notes
 
