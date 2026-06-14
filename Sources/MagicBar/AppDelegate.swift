@@ -10,6 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.setActivationPolicy(.accessory)
         Settings.shared.migrateToVisibleFrameCenteredPlacementIfNeeded()
         Settings.shared.migrateToPhysicalFrameCenteredPlacementIfNeeded()
+        Settings.shared.migrateDisplayIdentities(for: NSScreen.screens)
 
         overlayController = OverlayController()
         overlayController?.install()
@@ -125,6 +126,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func screenParametersChanged() {
+        Settings.shared.migrateDisplayIdentities(for: NSScreen.screens)
         overlayController?.rebuild()
     }
 }

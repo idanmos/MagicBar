@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 
 enum MagicBarHorizontalPosition: String {
@@ -138,6 +139,39 @@ final class Settings {
         touchBarTheme = .classic
         resetAllDisplaySizeModes()
         resetAllDisplayTouchBarVisibility()
+    }
+
+    func migrateDisplayIdentities(for screens: [NSScreen]) {
+        var hiddenKeys = hiddenDisplayKeys
+        var didChangeHiddenKeys = false
+
+        for (index, screen) in screens.enumerated() {
+            let identity = DisplayIdentity.resolve(for: screen, displayIndex: index + 1)
+            guard identity.key != identity.legacyKey else { continue }
+
+            migrateDisplayValue(prefix: displayPinnedAppsPrefix, from: identity.legacyKey, to: identity.key)
+            migrateDisplayValue(prefix: displayPositionPrefix, from: identity.legacyKey, to: identity.key)
+            migrateDisplayValue(prefix: displaySizeModePrefix, from: identity.legacyKey, to: identity.key)
+            migrateDisplayValue(prefix: displayTouchBarPrefix, from: identity.legacyKey, to: identity.key)
+
+            if hiddenKeys.contains(identity.legacyKey) {
+                hiddenKeys.remove(identity.legacyKey)
+                hiddenKeys.insert(identity.key)
+                didChangeHiddenKeys = true
+            }
+        }
+
+        if didChangeHiddenKeys {
+            self.hiddenDisplayKeys = hiddenKeys
+        }
+    }
+
+    private func migrateDisplayValue(prefix: String, from legacyDisplayKey: String, to displayKey: String) {
+        let oldKey = prefix + legacyDisplayKey
+        let newKey = prefix + displayKey
+
+        guard defaults.object(forKey: newKey) == nil, let oldValue = defaults.object(forKey: oldKey) else { return }
+        persist(oldValue, forKey: newKey)
     }
 
     private var defaultPinnedAppBundleIDs: [String] {

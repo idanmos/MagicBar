@@ -274,7 +274,8 @@ final class PreferencesWindowController: NSWindowController {
         let position = pickerRow(title: "Position", labels: ["Left", "Center", "Right"], selected: segment(for: Settings.shared.horizontalPosition(for: displayKey)), action: #selector(displayPositionChanged(_:)), identifier: displayKey)
         let size = pickerRow(title: "Size", labels: MagicBarSizeMode.allCases.map(\.displayName), selected: MagicBarSizeMode.allCases.firstIndex(of: Settings.shared.sizeMode(for: displayKey)) ?? 0, action: #selector(displaySizeChanged(_:)), identifier: displayKey)
         let reset = actionRow(title: displayName(for: screen, displayIndex: displayIndex), buttonTitle: "Reset", action: #selector(resetDisplay(_:)), identifier: displayKey)
-        return group([reset, show, touch, position, size])
+        let identity = statusRow(title: "Saved identity", value: shortDisplayKey(displayKey))
+        return group([reset, identity, show, touch, position, size])
     }
 
     private func checkboxRow(title: String, isOn: Bool, action: Selector, identifier: String? = nil) -> NSView {
@@ -598,6 +599,11 @@ final class PreferencesWindowController: NSWindowController {
         let size = screen.frame.size
         let role = screen == NSScreen.screens.first ? "Primary" : "Display \(displayIndex)"
         return "\(role) - \(Int(size.width)) x \(Int(size.height))"
+    }
+
+    private func shortDisplayKey(_ displayKey: String) -> String {
+        guard displayKey.count > 18 else { return displayKey }
+        return String(displayKey.suffix(18))
     }
 
     private func currentAppsDisplayKey() -> String {

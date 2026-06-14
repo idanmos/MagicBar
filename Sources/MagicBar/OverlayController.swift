@@ -16,6 +16,8 @@ final class OverlayController {
     }
 
     func rebuild() {
+        Settings.shared.migrateDisplayIdentities(for: NSScreen.screens)
+
         windows.forEach { $0.close() }
         windows.removeAll()
 

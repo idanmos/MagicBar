@@ -201,11 +201,6 @@ final class MagicBarWindow: NSPanel {
     }
 
     static func displayKey(for screen: NSScreen, displayIndex: Int) -> String {
-        guard let screenNumber = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber else {
-            let frame = screen.frame
-            return "\(displayIndex)-\(Int(frame.minX))-\(Int(frame.minY))-\(Int(frame.width))x\(Int(frame.height))"
-        }
-
-        return "screen-\(screenNumber.intValue)"
+        DisplayIdentity.resolve(for: screen, displayIndex: displayIndex).key
     }
 }
