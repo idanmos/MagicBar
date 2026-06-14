@@ -1,4 +1,9 @@
 import AppKit
+import UniformTypeIdentifiers
+
+private extension NSPasteboard.PasteboardType {
+    static let magicBarBundleID = NSPasteboard.PasteboardType("dev.magicbar.bundle-id")
+}
 
 @MainActor
 final class MagicBarView: NSVisualEffectView {
@@ -28,7 +33,7 @@ final class MagicBarView: NSVisualEffectView {
         wantsLayer = true
         layer?.cornerRadius = metrics.cornerRadius
         layer?.masksToBounds = true
-        registerForDraggedTypes([.fileURL])
+        registerForDraggedTypes([.fileURL, .URL])
 
         setupLayout()
         reload()
@@ -167,6 +172,8 @@ final class MagicBarView: NSVisualEffectView {
     private func appButton(for app: AppItem) -> NSView {
         let container = AppIconDropView(bundleID: app.bundleID) { bundleID, fileURLs in
             AppCatalog.open(fileURLs, with: bundleID)
+        } onBundleDrop: { [weak self] draggedBundleID, targetBundleID in
+            self?.movePinnedApp(draggedBundleID, before: targetBundleID)
         }
         container.translatesAutoresizingMaskIntoConstraints = false
         container.wantsLayer = true
@@ -178,6 +185,8 @@ final class MagicBarView: NSVisualEffectView {
 
         let button = AppIconButton(bundleID: app.bundleID) { [weak self] bundleID, fileURLs in
             self?.handleDrop(fileURLs, onAppWithBundleID: bundleID)
+        } onBundleDrop: { [weak self] draggedBundleID, targetBundleID in
+            self?.movePinnedApp(draggedBundleID, before: targetBundleID)
         }
         button.title = ""
         button.attributedTitle = NSAttributedString(string: "")
@@ -232,6 +241,11 @@ final class MagicBarView: NSVisualEffectView {
         }
 
         AppCatalog.open(fileURLs, with: bundleID)
+    }
+
+    private func movePinnedApp(_ draggedBundleID: String, before targetBundleID: String) {
+        Settings.shared.movePinnedApp(draggedBundleID, before: targetBundleID)
+        onPinnedAppsChanged?()
     }
 
     private func appMenu(for app: AppItem) -> NSMenu {
@@ -378,7 +392,7 @@ final class MagicBarView: NSVisualEffectView {
     }
 
     private func draggedFileURLs(from sender: NSDraggingInfo) -> [URL] {
-        sender.draggingPasteboard.readObjects(forClasses: [NSURL.self], options: nil) as? [URL] ?? []
+        sender.draggingPasteboard.magicBarFileURLs()
     }
 }
 
@@ -425,12 +439,18 @@ final class MagicCommandButton: NSButton {
 final class AppIconDropView: NSView {
     private let bundleID: String
     private let onFileDrop: (String, [URL]) -> Void
+    private let onBundleDrop: (String, String) -> Void
 
-    init(bundleID: String, onFileDrop: @escaping (String, [URL]) -> Void) {
+    init(
+        bundleID: String,
+        onFileDrop: @escaping (String, [URL]) -> Void,
+        onBundleDrop: @escaping (String, String) -> Void
+    ) {
         self.bundleID = bundleID
         self.onFileDrop = onFileDrop
+        self.onBundleDrop = onBundleDrop
         super.init(frame: .zero)
-        registerForDraggedTypes([.fileURL])
+        registerForDraggedTypes([.fileURL, .URL, .magicBarBundleID])
     }
 
     required init?(coder: NSCoder) {
@@ -438,7 +458,11 @@ final class AppIconDropView: NSView {
     }
 
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
-        draggedFileURLs(from: sender).isEmpty ? [] : .copy
+        if draggedBundleID(from: sender) != nil {
+            return .move
+        }
+
+        return draggedFileURLs(from: sender).isEmpty ? [] : .copy
     }
 
     override func draggingExited(_ sender: NSDraggingInfo?) {
@@ -447,6 +471,11 @@ final class AppIconDropView: NSView {
 
     override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
         layer?.borderWidth = 0
+        if let draggedBundleID = draggedBundleID(from: sender) {
+            onBundleDrop(draggedBundleID, bundleID)
+            return true
+        }
+
         let urls = draggedFileURLs(from: sender)
         guard !urls.isEmpty else { return false }
         onFileDrop(bundleID, urls)
@@ -456,24 +485,36 @@ final class AppIconDropView: NSView {
     override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
         layer?.borderWidth = 1.5
         layer?.borderColor = NSColor.controlAccentColor.withAlphaComponent(0.75).cgColor
-        return .copy
+        return draggedBundleID(from: sender) == nil ? .copy : .move
     }
 
     private func draggedFileURLs(from sender: NSDraggingInfo) -> [URL] {
-        sender.draggingPasteboard.readObjects(forClasses: [NSURL.self], options: nil) as? [URL] ?? []
+        sender.draggingPasteboard.magicBarFileURLs()
+    }
+
+    private func draggedBundleID(from sender: NSDraggingInfo) -> String? {
+        sender.draggingPasteboard.string(forType: .magicBarBundleID)
     }
 }
 
 @MainActor
-final class AppIconButton: NSButton {
+final class AppIconButton: NSButton, NSDraggingSource {
     private let bundleID: String
     private let onFileDrop: (String, [URL]) -> Void
+    private let onBundleDrop: (String, String) -> Void
+    private var mouseDownEvent: NSEvent?
+    private var didStartDrag = false
 
-    init(bundleID: String, onFileDrop: @escaping (String, [URL]) -> Void) {
+    init(
+        bundleID: String,
+        onFileDrop: @escaping (String, [URL]) -> Void,
+        onBundleDrop: @escaping (String, String) -> Void
+    ) {
         self.bundleID = bundleID
         self.onFileDrop = onFileDrop
+        self.onBundleDrop = onBundleDrop
         super.init(frame: .zero)
-        registerForDraggedTypes([.fileURL])
+        registerForDraggedTypes([.fileURL, .URL, .magicBarBundleID])
     }
 
     required init?(coder: NSCoder) {
@@ -481,13 +522,17 @@ final class AppIconButton: NSButton {
     }
 
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
-        draggedFileURLs(from: sender).isEmpty ? [] : .copy
+        if draggedBundleID(from: sender) != nil {
+            return .move
+        }
+
+        return draggedFileURLs(from: sender).isEmpty ? [] : .copy
     }
 
     override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
         superview?.layer?.borderWidth = 1.5
         superview?.layer?.borderColor = NSColor.controlAccentColor.withAlphaComponent(0.75).cgColor
-        return .copy
+        return draggedBundleID(from: sender) == nil ? .copy : .move
     }
 
     override func draggingExited(_ sender: NSDraggingInfo?) {
@@ -496,13 +541,90 @@ final class AppIconButton: NSButton {
 
     override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
         superview?.layer?.borderWidth = 0
+        if let draggedBundleID = draggedBundleID(from: sender) {
+            onBundleDrop(draggedBundleID, bundleID)
+            return true
+        }
+
         let urls = draggedFileURLs(from: sender)
         guard !urls.isEmpty else { return false }
         onFileDrop(bundleID, urls)
         return true
     }
 
+    override func mouseDown(with event: NSEvent) {
+        mouseDownEvent = event
+        didStartDrag = false
+        highlight(true)
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        guard !didStartDrag, let mouseDownEvent else { return }
+
+        let dragDistance = hypot(event.locationInWindow.x - mouseDownEvent.locationInWindow.x, event.locationInWindow.y - mouseDownEvent.locationInWindow.y)
+        guard dragDistance > 4 else { return }
+
+        didStartDrag = true
+        highlight(false)
+
+        let pasteboardItem = NSPasteboardItem()
+        pasteboardItem.setString(bundleID, forType: .magicBarBundleID)
+
+        let draggingItem = NSDraggingItem(pasteboardWriter: pasteboardItem)
+        let image = image ?? NSWorkspace.shared.icon(for: .applicationBundle)
+        let dragSize = NSSize(width: 42, height: 42)
+        let dragOrigin = NSPoint(x: bounds.midX - dragSize.width / 2, y: bounds.midY - dragSize.height / 2)
+        draggingItem.setDraggingFrame(NSRect(origin: dragOrigin, size: dragSize), contents: image)
+        beginDraggingSession(with: [draggingItem], event: mouseDownEvent, source: self)
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        defer {
+            mouseDownEvent = nil
+            didStartDrag = false
+            highlight(false)
+        }
+
+        guard !didStartDrag else { return }
+        sendAction(action, to: target)
+    }
+
+    func draggingSession(_ session: NSDraggingSession, sourceOperationMaskFor context: NSDraggingContext) -> NSDragOperation {
+        .move
+    }
+
+    func draggingSession(_ session: NSDraggingSession, endedAt screenPoint: NSPoint, operation: NSDragOperation) {
+        mouseDownEvent = nil
+        didStartDrag = false
+        highlight(false)
+    }
+
     private func draggedFileURLs(from sender: NSDraggingInfo) -> [URL] {
-        sender.draggingPasteboard.readObjects(forClasses: [NSURL.self], options: nil) as? [URL] ?? []
+        sender.draggingPasteboard.magicBarFileURLs()
+    }
+
+    private func draggedBundleID(from sender: NSDraggingInfo) -> String? {
+        sender.draggingPasteboard.string(forType: .magicBarBundleID)
+    }
+}
+
+private extension NSPasteboard {
+    func magicBarFileURLs() -> [URL] {
+        if let urls = readObjects(
+            forClasses: [NSURL.self],
+            options: [.urlReadingFileURLsOnly: true]
+        ) as? [URL], !urls.isEmpty {
+            return urls
+        }
+
+        if let values = propertyList(forType: .fileURL) as? [String] {
+            return values.compactMap(URL.init(string:))
+        }
+
+        if let value = propertyList(forType: .fileURL) as? String, let url = URL(string: value) {
+            return [url]
+        }
+
+        return []
     }
 }

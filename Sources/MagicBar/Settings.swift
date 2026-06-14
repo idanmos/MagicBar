@@ -187,6 +187,24 @@ final class Settings {
         pinnedAppBundleIDs = pinned
     }
 
+    func movePinnedApp(_ bundleID: String, before targetBundleID: String) {
+        guard bundleID != targetBundleID else { return }
+
+        var pinned = pinnedAppBundleIDs
+        if let existingIndex = pinned.firstIndex(of: bundleID) {
+            pinned.remove(at: existingIndex)
+        }
+
+        guard let targetIndex = pinned.firstIndex(of: targetBundleID) else {
+            pinned.append(bundleID)
+            pinnedAppBundleIDs = pinned
+            return
+        }
+
+        pinned.insert(bundleID, at: targetIndex)
+        pinnedAppBundleIDs = pinned
+    }
+
     func horizontalPosition(for displayKey: String) -> MagicBarHorizontalPosition {
         guard
             let value = defaults.string(forKey: displayPositionPrefix + displayKey),
