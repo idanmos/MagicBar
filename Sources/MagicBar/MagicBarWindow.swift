@@ -8,10 +8,10 @@ final class MagicBarWindow: NSPanel {
     private let bottomInset: CGFloat = 10
 
     init(screen: NSScreen, displayIndex: Int, onRequestRebuild: @escaping () -> Void) {
-        let compact = Settings.shared.compactMode
         let visibleFrame = screen.visibleFrame
-        let width = min(visibleFrame.width - 56, compact ? 880 : 1120)
-        let height: CGFloat = compact ? 64 : 76
+        let metrics = Settings.shared.metrics(for: visibleFrame)
+        let width = metrics.width
+        let height = metrics.height
         let displayKey = Self.displayKey(for: screen, displayIndex: displayIndex)
         let position = Settings.shared.horizontalPosition(for: displayKey)
         let x = Self.originX(for: position, visibleFrame: visibleFrame, width: width)
@@ -19,7 +19,7 @@ final class MagicBarWindow: NSPanel {
 
         self.displayKey = displayKey
         self.onRequestRebuild = onRequestRebuild
-        barView = MagicBarView(displayIndex: displayIndex)
+        barView = MagicBarView(displayIndex: displayIndex, metrics: metrics)
 
         super.init(
             contentRect: NSRect(x: x, y: y, width: width, height: height),
@@ -83,6 +83,8 @@ final class MagicBarWindow: NSPanel {
         menu.addItem(menuItem("Snap Bottom Right", action: #selector(snapBottomRight)))
         menu.addItem(menuItem("Center All Bars", action: #selector(centerAllBars)))
         menu.addItem(NSMenuItem.separator())
+        menu.addItem(sizeMenu())
+        menu.addItem(NSMenuItem.separator())
         menu.addItem(menuItem("Hide This Bar", action: #selector(hideThisBar)))
         menu.addItem(menuItem("Show All Hidden Bars", action: #selector(showAllHiddenBars)))
         menu.addItem(NSMenuItem.separator())
@@ -91,8 +93,8 @@ final class MagicBarWindow: NSPanel {
             action: #selector(toggleCommandStrip)
         ))
         menu.addItem(menuItem(
-            Settings.shared.compactMode ? "Disable Compact Mode" : "Enable Compact Mode",
-            action: #selector(toggleCompactMode)
+            "Use Proportional Size",
+            action: #selector(useProportionalSize)
         ))
         return menu
     }
@@ -135,8 +137,33 @@ final class MagicBarWindow: NSPanel {
         onRequestRebuild()
     }
 
-    @objc private func toggleCompactMode() {
-        Settings.shared.compactMode.toggle()
+    private func sizeMenu() -> NSMenuItem {
+        let item = NSMenuItem(title: "Size", action: nil, keyEquivalent: "")
+        let submenu = NSMenu(title: "Size")
+
+        for mode in MagicBarSizeMode.allCases {
+            let modeItem = menuItem(mode.displayName, action: #selector(setSizeMode(_:)))
+            modeItem.representedObject = mode.rawValue
+            modeItem.state = Settings.shared.sizeMode == mode ? .on : .off
+            submenu.addItem(modeItem)
+        }
+
+        item.submenu = submenu
+        return item
+    }
+
+    @objc private func setSizeMode(_ sender: NSMenuItem) {
+        guard
+            let value = sender.representedObject as? String,
+            let mode = MagicBarSizeMode(rawValue: value)
+        else { return }
+
+        Settings.shared.sizeMode = mode
+        onRequestRebuild()
+    }
+
+    @objc private func useProportionalSize() {
+        Settings.shared.sizeMode = .proportional
         onRequestRebuild()
     }
 

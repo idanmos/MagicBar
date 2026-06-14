@@ -3,21 +3,23 @@ import AppKit
 @MainActor
 final class MagicBarView: NSVisualEffectView {
     private let displayIndex: Int
+    private let metrics: MagicBarMetrics
     private let displayLabel = NSTextField(labelWithString: "")
     private let contextLabel = NSTextField(labelWithString: "")
     private let appStack = NSStackView()
     private let controlStack = NSStackView()
     var onBackgroundDragEnded: (() -> Void)?
 
-    init(displayIndex: Int) {
+    init(displayIndex: Int, metrics: MagicBarMetrics) {
         self.displayIndex = displayIndex
+        self.metrics = metrics
         super.init(frame: .zero)
 
         material = .hudWindow
         blendingMode = .behindWindow
         state = .active
         wantsLayer = true
-        layer?.cornerRadius = Settings.shared.compactMode ? 16 : 20
+        layer?.cornerRadius = metrics.cornerRadius
         layer?.masksToBounds = true
 
         setupLayout()
@@ -54,7 +56,7 @@ final class MagicBarView: NSVisualEffectView {
 
         appStack.orientation = .horizontal
         appStack.alignment = .centerY
-        appStack.spacing = Settings.shared.compactMode ? 5 : 8
+        appStack.spacing = metrics.appSpacing
         appStack.setHuggingPriority(.defaultLow, for: .horizontal)
 
         contextLabel.font = .systemFont(ofSize: 11, weight: .semibold)
@@ -160,12 +162,12 @@ final class MagicBarView: NSVisualEffectView {
         container.addSubview(indicator)
 
         NSLayoutConstraint.activate([
-            container.widthAnchor.constraint(equalToConstant: Settings.shared.compactMode ? 42 : 50),
-            container.heightAnchor.constraint(equalToConstant: Settings.shared.compactMode ? 48 : 56),
+            container.widthAnchor.constraint(equalToConstant: metrics.appContainerSize.width),
+            container.heightAnchor.constraint(equalToConstant: metrics.appContainerSize.height),
             button.topAnchor.constraint(equalTo: container.topAnchor, constant: 4),
             button.centerXAnchor.constraint(equalTo: container.centerXAnchor),
-            button.widthAnchor.constraint(equalToConstant: Settings.shared.compactMode ? 34 : 42),
-            button.heightAnchor.constraint(equalToConstant: Settings.shared.compactMode ? 34 : 42),
+            button.widthAnchor.constraint(equalToConstant: metrics.appIconSize),
+            button.heightAnchor.constraint(equalToConstant: metrics.appIconSize),
             indicator.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -3),
             indicator.centerXAnchor.constraint(equalTo: container.centerXAnchor),
             indicator.widthAnchor.constraint(equalToConstant: app.isActive ? 14 : 5),
@@ -250,8 +252,8 @@ final class MagicBarView: NSVisualEffectView {
         commandRegistry[button.identifier!.rawValue] = command
 
         NSLayoutConstraint.activate([
-            button.widthAnchor.constraint(greaterThanOrEqualToConstant: 50),
-            button.heightAnchor.constraint(equalToConstant: Settings.shared.compactMode ? 30 : 34)
+            button.widthAnchor.constraint(greaterThanOrEqualToConstant: metrics.commandMinWidth),
+            button.heightAnchor.constraint(equalToConstant: metrics.commandHeight)
         ])
 
         return button

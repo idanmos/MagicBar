@@ -10,7 +10,7 @@ final class PreferencesWindowController: NSWindowController {
 
         let viewController = NSViewController()
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 560, height: 360),
+            contentRect: NSRect(x: 0, y: 0, width: 560, height: 420),
             styleMask: [.titled, .closable, .miniaturizable],
             backing: .buffered,
             defer: false
@@ -51,6 +51,7 @@ final class PreferencesWindowController: NSWindowController {
             isOn: Settings.shared.compactMode,
             action: #selector(toggleCompactMode(_:))
         ))
+        root.addArrangedSubview(sizePicker())
         root.addArrangedSubview(button(accessibilityTitle(), action: #selector(requestAccessibilityPermission)))
 
         root.addArrangedSubview(title("Pinned Apps"))
@@ -103,6 +104,28 @@ final class PreferencesWindowController: NSWindowController {
         NSButton(title: title, target: self, action: action)
     }
 
+    private func sizePicker() -> NSView {
+        let row = NSStackView()
+        row.orientation = .horizontal
+        row.alignment = .centerY
+        row.spacing = 10
+
+        let label = NSTextField(labelWithString: "Bar size")
+        label.font = .systemFont(ofSize: 13)
+
+        let control = NSSegmentedControl(
+            labels: MagicBarSizeMode.allCases.map(\.displayName),
+            trackingMode: .selectOne,
+            target: self,
+            action: #selector(sizeModeChanged(_:))
+        )
+        control.selectedSegment = MagicBarSizeMode.allCases.firstIndex(of: Settings.shared.sizeMode) ?? 0
+
+        row.addArrangedSubview(label)
+        row.addArrangedSubview(control)
+        return row
+    }
+
     @objc private func togglePrimaryDisplay(_ sender: NSButton) {
         Settings.shared.showOnPrimaryScreen = sender.state == .on
         onChange()
@@ -115,6 +138,12 @@ final class PreferencesWindowController: NSWindowController {
 
     @objc private func toggleCompactMode(_ sender: NSButton) {
         Settings.shared.compactMode = sender.state == .on
+        onChange()
+    }
+
+    @objc private func sizeModeChanged(_ sender: NSSegmentedControl) {
+        guard MagicBarSizeMode.allCases.indices.contains(sender.selectedSegment) else { return }
+        Settings.shared.sizeMode = MagicBarSizeMode.allCases[sender.selectedSegment]
         onChange()
     }
 
