@@ -176,7 +176,9 @@ final class MagicBarView: NSVisualEffectView {
             container.layer?.backgroundColor = NSColor.controlAccentColor.withAlphaComponent(0.18).cgColor
         }
 
-        let button = NSButton()
+        let button = AppIconButton(bundleID: app.bundleID) { [weak self] bundleID, fileURLs in
+            self?.handleDrop(fileURLs, onAppWithBundleID: bundleID)
+        }
         button.title = ""
         button.attributedTitle = NSAttributedString(string: "")
         button.alternateTitle = ""
@@ -217,6 +219,19 @@ final class MagicBarView: NSVisualEffectView {
 
         container.menu = appMenu(for: app)
         return container
+    }
+
+    private func handleDrop(_ fileURLs: [URL], onAppWithBundleID bundleID: String) {
+        let appBundleIDs = fileURLs.compactMap { AppCatalog.bundleIdentifier(forApplicationAt: $0) }
+        if !appBundleIDs.isEmpty {
+            for appBundleID in appBundleIDs {
+                Settings.shared.pinApp(appBundleID)
+            }
+            onPinnedAppsChanged?()
+            return
+        }
+
+        AppCatalog.open(fileURLs, with: bundleID)
     }
 
     private func appMenu(for app: AppItem) -> NSMenu {
@@ -442,6 +457,49 @@ final class AppIconDropView: NSView {
         layer?.borderWidth = 1.5
         layer?.borderColor = NSColor.controlAccentColor.withAlphaComponent(0.75).cgColor
         return .copy
+    }
+
+    private func draggedFileURLs(from sender: NSDraggingInfo) -> [URL] {
+        sender.draggingPasteboard.readObjects(forClasses: [NSURL.self], options: nil) as? [URL] ?? []
+    }
+}
+
+@MainActor
+final class AppIconButton: NSButton {
+    private let bundleID: String
+    private let onFileDrop: (String, [URL]) -> Void
+
+    init(bundleID: String, onFileDrop: @escaping (String, [URL]) -> Void) {
+        self.bundleID = bundleID
+        self.onFileDrop = onFileDrop
+        super.init(frame: .zero)
+        registerForDraggedTypes([.fileURL])
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        draggedFileURLs(from: sender).isEmpty ? [] : .copy
+    }
+
+    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
+        superview?.layer?.borderWidth = 1.5
+        superview?.layer?.borderColor = NSColor.controlAccentColor.withAlphaComponent(0.75).cgColor
+        return .copy
+    }
+
+    override func draggingExited(_ sender: NSDraggingInfo?) {
+        superview?.layer?.borderWidth = 0
+    }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        superview?.layer?.borderWidth = 0
+        let urls = draggedFileURLs(from: sender)
+        guard !urls.isEmpty else { return false }
+        onFileDrop(bundleID, urls)
+        return true
     }
 
     private func draggedFileURLs(from sender: NSDraggingInfo) -> [URL] {
