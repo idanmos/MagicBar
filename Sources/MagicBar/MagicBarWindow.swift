@@ -99,7 +99,7 @@ final class MagicBarWindow: NSPanel {
             menu.addItem(item)
         }
         menu.addItem(NSMenuItem.separator())
-        menu.addItem(menuItem("Add App from Applications...", action: #selector(addAppFromApplications)))
+        menu.addItem(menuItem("Add App...", action: #selector(addAppFromApplications)))
         menu.addItem(NSMenuItem.separator())
         menu.addItem(menuItem(
             Settings.shared.isTouchBarVisible(for: displayKey) ? "Hide Touch Bar" : "Show Touch Bar",
