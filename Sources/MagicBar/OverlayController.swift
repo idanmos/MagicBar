@@ -40,7 +40,7 @@ final class OverlayController {
     }
 
     @objc private func appsChanged() {
-        reloadAll()
+        rebuild()
     }
 
     @objc private func activeAppChanged() {

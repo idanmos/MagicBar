@@ -95,9 +95,12 @@ final class MagicBarView: NSVisualEffectView {
 
         addSubview(root)
         root.addArrangedSubview(appStack)
-        root.addArrangedSubview(separator())
-        root.addArrangedSubview(contextLabel)
-        root.addArrangedSubview(controlStack)
+
+        if Settings.shared.isTouchBarVisible(for: displayKey) {
+            root.addArrangedSubview(separator())
+            root.addArrangedSubview(contextLabel)
+            root.addArrangedSubview(controlStack)
+        }
 
         NSLayoutConstraint.activate([
             root.leadingAnchor.constraint(equalTo: leadingAnchor),

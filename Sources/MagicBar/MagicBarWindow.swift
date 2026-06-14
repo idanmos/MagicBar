@@ -12,7 +12,9 @@ final class MagicBarWindow: NSPanel {
         let displayKey = Self.displayKey(for: screen, displayIndex: displayIndex)
         let showsTouchBar = Settings.shared.isTouchBarVisible(for: displayKey)
         let metrics = Settings.shared.metrics(for: visibleFrame, displayKey: displayKey, showsTouchBar: showsTouchBar)
-        let width = metrics.width
+        let width = showsTouchBar
+            ? metrics.width
+            : Self.iconOnlyWidth(metrics: metrics, visibleFrame: visibleFrame)
         let height = metrics.height
         let position = Settings.shared.horizontalPosition(for: displayKey)
         let x = Self.originX(for: position, screen: screen, width: width)
@@ -173,6 +175,16 @@ final class MagicBarWindow: NSPanel {
         }
 
         return min(max(unclampedX, visibleFrame.minX + inset), visibleFrame.maxX - width - inset)
+    }
+
+    private static func iconOnlyWidth(metrics: MagicBarMetrics, visibleFrame: NSRect) -> CGFloat {
+        let iconCount = max(AppCatalog.visibleApps(limit: 22).count, 1)
+        let contentWidth = CGFloat(iconCount) * metrics.appContainerSize.width
+            + CGFloat(max(iconCount - 1, 0)) * metrics.appSpacing
+        let horizontalPadding: CGFloat = 24
+        let comfortableWidth = contentWidth + horizontalPadding
+
+        return min(max(comfortableWidth, 120), visibleFrame.width - 56)
     }
 
     static func displayKey(for screen: NSScreen, displayIndex: Int) -> String {
