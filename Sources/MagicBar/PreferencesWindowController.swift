@@ -210,7 +210,7 @@ final class PreferencesWindowController: NSWindowController {
             ]))
         case .permissions:
             root.addArrangedSubview(group([
-                actionRow(title: accessibilityTitle(), buttonTitle: "Request Permission", action: #selector(requestAccessibilityPermission))
+                accessibilityPermissionRow()
             ]))
         }
     }
@@ -290,6 +290,25 @@ final class PreferencesWindowController: NSWindowController {
         let control = button(buttonTitle, action: action)
         control.identifier = identifier.map { NSUserInterfaceItemIdentifier($0) }
         return row(title: title, trailing: control)
+    }
+
+    private func statusRow(title: String, value: String) -> NSView {
+        let status = NSTextField(labelWithString: value)
+        status.font = .systemFont(ofSize: 13, weight: .medium)
+        status.textColor = .secondaryLabelColor
+        return row(title: title, trailing: status)
+    }
+
+    private func accessibilityPermissionRow() -> NSView {
+        if WindowManager.isAccessibilityTrusted {
+            return statusRow(title: "Accessibility Permission", value: "Granted")
+        }
+
+        return actionRow(
+            title: "Accessibility permission is required for window snapping and system key controls.",
+            buttonTitle: "Request Permission",
+            action: #selector(requestAccessibilityPermission)
+        )
     }
 
     private func row(title: String, trailing: NSView) -> NSView {
@@ -532,12 +551,7 @@ final class PreferencesWindowController: NSWindowController {
 
     @objc private func requestAccessibilityPermission() {
         WindowManager.requestAccessibilityPermission()
-    }
-
-    private func accessibilityTitle() -> String {
-        WindowManager.isAccessibilityTrusted
-            ? "Accessibility Permission Granted"
-            : "Accessibility permission is required for window snapping and system key controls."
+        rebuildContent()
     }
 
     private func displayName(for screen: NSScreen, displayIndex: Int) -> String {

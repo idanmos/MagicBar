@@ -39,7 +39,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(NSMenuItem(title: "Center All Bars", action: #selector(centerAllBars), keyEquivalent: "0"))
         menu.addItem(NSMenuItem(title: "Show Hidden Bars", action: #selector(showHiddenBars), keyEquivalent: ""))
         menu.addItem(NSMenuItem(title: "Reset Layout", action: #selector(resetLayout), keyEquivalent: ""))
-        menu.addItem(NSMenuItem(title: "Request Accessibility Permission", action: #selector(requestAccessibilityPermission), keyEquivalent: ""))
+        if WindowManager.isAccessibilityTrusted {
+            let permissionItem = NSMenuItem(title: "Accessibility Permission Granted", action: nil, keyEquivalent: "")
+            permissionItem.isEnabled = false
+            menu.addItem(permissionItem)
+        } else {
+            menu.addItem(NSMenuItem(title: "Request Accessibility Permission", action: #selector(requestAccessibilityPermission), keyEquivalent: ""))
+        }
         menu.addItem(NSMenuItem.separator())
         menu.addItem(NSMenuItem(
             title: Settings.shared.showOnPrimaryScreen ? "Hide On Primary Display" : "Show On Primary Display",
