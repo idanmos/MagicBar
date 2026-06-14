@@ -76,6 +76,7 @@ final class PreferencesWindowController: NSWindowController {
             isOn: Settings.shared.showContextStrip,
             action: #selector(toggleDefaultTouchBar(_:))
         ))
+        root.addArrangedSubview(touchBarThemePicker())
         root.addArrangedSubview(defaultSizePicker())
         root.addArrangedSubview(buttonRow([
             button("Reset Layout", action: #selector(resetLayout)),
@@ -248,6 +249,29 @@ final class PreferencesWindowController: NSWindowController {
         return row
     }
 
+    private func touchBarThemePicker() -> NSView {
+        let row = NSStackView()
+        row.orientation = .horizontal
+        row.alignment = .centerY
+        row.spacing = 10
+
+        let label = NSTextField(labelWithString: "Touch Bar style")
+        label.font = .systemFont(ofSize: 13)
+        label.widthAnchor.constraint(equalToConstant: 150).isActive = true
+
+        let control = NSSegmentedControl(
+            labels: TouchBarTheme.allCases.map(\.displayName),
+            trackingMode: .selectOne,
+            target: self,
+            action: #selector(touchBarThemeChanged(_:))
+        )
+        control.selectedSegment = TouchBarTheme.allCases.firstIndex(of: Settings.shared.touchBarTheme) ?? 0
+
+        row.addArrangedSubview(label)
+        row.addArrangedSubview(control)
+        return row
+    }
+
     @objc private func togglePrimaryDisplay(_ sender: NSButton) {
         Settings.shared.showOnPrimaryScreen = sender.state == .on
         onChange()
@@ -263,6 +287,13 @@ final class PreferencesWindowController: NSWindowController {
     @objc private func defaultSizeModeChanged(_ sender: NSSegmentedControl) {
         guard MagicBarSizeMode.allCases.indices.contains(sender.selectedSegment) else { return }
         Settings.shared.sizeMode = MagicBarSizeMode.allCases[sender.selectedSegment]
+        onChange()
+        rebuildContent()
+    }
+
+    @objc private func touchBarThemeChanged(_ sender: NSSegmentedControl) {
+        guard TouchBarTheme.allCases.indices.contains(sender.selectedSegment) else { return }
+        Settings.shared.touchBarTheme = TouchBarTheme.allCases[sender.selectedSegment]
         onChange()
         rebuildContent()
     }

@@ -26,6 +26,20 @@ enum MagicBarSizeMode: String, CaseIterable {
     }
 }
 
+enum TouchBarTheme: String, CaseIterable {
+    case classic
+    case glass
+
+    var displayName: String {
+        switch self {
+        case .classic:
+            return "Classic"
+        case .glass:
+            return "Glass"
+        }
+    }
+}
+
 struct MagicBarMetrics {
     let width: CGFloat
     let height: CGFloat
@@ -46,6 +60,7 @@ final class Settings {
     private let showContextStripKey = "showContextStrip"
     private let compactModeKey = "compactMode"
     private let sizeModeKey = "sizeMode"
+    private let touchBarThemeKey = "touchBarTheme"
     private let pinnedAppsKey = "pinnedApps"
     private let displayPositionPrefix = "displayPosition."
     private let displaySizeModePrefix = "displaySizeMode."
@@ -90,11 +105,26 @@ final class Settings {
         }
     }
 
+    var touchBarTheme: TouchBarTheme {
+        get {
+            guard
+                let value = defaults.string(forKey: touchBarThemeKey),
+                let theme = TouchBarTheme(rawValue: value)
+            else {
+                return .classic
+            }
+
+            return theme
+        }
+        set { defaults.set(newValue.rawValue, forKey: touchBarThemeKey) }
+    }
+
     func resetLayout() {
         resetAllHorizontalPositions()
         showAllDisplays()
         sizeMode = .proportional
         showContextStrip = true
+        touchBarTheme = .classic
         resetAllDisplaySizeModes()
         resetAllDisplayTouchBarVisibility()
     }

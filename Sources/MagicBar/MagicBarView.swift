@@ -8,6 +8,7 @@ final class MagicBarView: NSVisualEffectView {
     private let appStack = NSStackView()
     private let controlStack = NSStackView()
     private let root = NSStackView()
+    private let touchBarSurface = NSView()
     var onBackgroundDragEnded: (() -> Void)?
     var onPinnedAppsChanged: (() -> Void)?
     var barMenuProvider: (() -> NSMenu)? {
@@ -85,22 +86,29 @@ final class MagicBarView: NSVisualEffectView {
         appStack.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
         contextLabel.font = .systemFont(ofSize: 11, weight: .semibold)
-        contextLabel.textColor = .secondaryLabelColor
+        contextLabel.textColor = Settings.shared.touchBarTheme == .classic
+            ? NSColor.white.withAlphaComponent(0.48)
+            : .secondaryLabelColor
         contextLabel.alignment = .right
         contextLabel.setContentHuggingPriority(.required, for: .horizontal)
 
         controlStack.orientation = .horizontal
         controlStack.alignment = .centerY
-        controlStack.spacing = 6
+        controlStack.spacing = Settings.shared.touchBarTheme == .classic ? 5 : 6
         controlStack.setHuggingPriority(.required, for: .horizontal)
+
+        touchBarSurface.wantsLayer = true
+        touchBarSurface.layer?.cornerRadius = metrics.commandHeight * 0.52
+        touchBarSurface.layer?.backgroundColor = touchBarSurfaceColor
+        touchBarSurface.translatesAutoresizingMaskIntoConstraints = false
 
         addSubview(root)
         root.addArrangedSubview(appStack)
 
         if Settings.shared.isTouchBarVisible(for: displayKey) {
             root.addArrangedSubview(separator())
-            root.addArrangedSubview(contextLabel)
-            root.addArrangedSubview(controlStack)
+            root.addArrangedSubview(touchBarSurface)
+            installTouchBarSurfaceLayout()
         }
 
         NSLayoutConstraint.activate([
@@ -134,6 +142,26 @@ final class MagicBarView: NSVisualEffectView {
         for command in CommandStrip.commands(for: activeApp) {
             controlStack.addArrangedSubview(commandButton(command))
         }
+    }
+
+    private func installTouchBarSurfaceLayout() {
+        let surfaceStack = NSStackView()
+        surfaceStack.orientation = .horizontal
+        surfaceStack.alignment = .centerY
+        surfaceStack.spacing = Settings.shared.touchBarTheme == .classic ? 8 : 10
+        surfaceStack.edgeInsets = NSEdgeInsets(top: 4, left: 8, bottom: 4, right: 8)
+        surfaceStack.translatesAutoresizingMaskIntoConstraints = false
+
+        touchBarSurface.addSubview(surfaceStack)
+        surfaceStack.addArrangedSubview(contextLabel)
+        surfaceStack.addArrangedSubview(controlStack)
+
+        NSLayoutConstraint.activate([
+            surfaceStack.leadingAnchor.constraint(equalTo: touchBarSurface.leadingAnchor),
+            surfaceStack.trailingAnchor.constraint(equalTo: touchBarSurface.trailingAnchor),
+            surfaceStack.topAnchor.constraint(equalTo: touchBarSurface.topAnchor),
+            surfaceStack.bottomAnchor.constraint(equalTo: touchBarSurface.bottomAnchor)
+        ])
     }
 
     private func appButton(for app: AppItem) -> NSView {
@@ -272,12 +300,14 @@ final class MagicBarView: NSVisualEffectView {
 
     private func commandButton(_ command: MagicCommand) -> NSButton {
         let button = MagicCommandButton(title: command.title, target: self, action: #selector(runCommand(_:)))
-        button.bezelStyle = .texturedRounded
-        button.font = .systemFont(ofSize: 12, weight: .medium)
+        button.bezelStyle = Settings.shared.touchBarTheme == .classic ? .regularSquare : .texturedRounded
+        button.isBordered = Settings.shared.touchBarTheme != .classic
+        button.font = .systemFont(ofSize: 12, weight: Settings.shared.touchBarTheme == .classic ? .semibold : .medium)
         button.toolTip = command.toolTip
         button.translatesAutoresizingMaskIntoConstraints = false
         button.identifier = NSUserInterfaceItemIdentifier(command.title)
         button.barMenuProvider = { [weak self] in self?.barMenuProvider?() }
+        button.applyTouchBarTheme(Settings.shared.touchBarTheme)
         commandRegistry[button.identifier!.rawValue] = command
 
         NSLayoutConstraint.activate([
@@ -300,9 +330,21 @@ final class MagicBarView: NSVisualEffectView {
     private func separator() -> NSView {
         let view = NSBox()
         view.boxType = .separator
+        if Settings.shared.touchBarTheme == .classic {
+            view.alphaValue = 0.38
+        }
         view.translatesAutoresizingMaskIntoConstraints = false
         view.widthAnchor.constraint(equalToConstant: 1).isActive = true
         return view
+    }
+
+    private var touchBarSurfaceColor: CGColor {
+        switch Settings.shared.touchBarTheme {
+        case .classic:
+            return NSColor.black.withAlphaComponent(0.72).cgColor
+        case .glass:
+            return NSColor.controlBackgroundColor.withAlphaComponent(0.18).cgColor
+        }
     }
 
     private var commandRegistry: [String: MagicCommand] = [:]
@@ -328,6 +370,31 @@ final class MagicBarView: NSVisualEffectView {
 @MainActor
 final class MagicCommandButton: NSButton {
     var barMenuProvider: (() -> NSMenu?)?
+
+    func applyTouchBarTheme(_ theme: TouchBarTheme) {
+        wantsLayer = true
+
+        switch theme {
+        case .classic:
+            layer?.cornerRadius = 8
+            layer?.backgroundColor = NSColor.white.withAlphaComponent(0.13).cgColor
+            layer?.borderWidth = 0.6
+            layer?.borderColor = NSColor.white.withAlphaComponent(0.08).cgColor
+            contentTintColor = .white
+            attributedTitle = NSAttributedString(
+                string: title,
+                attributes: [
+                    .foregroundColor: NSColor.white.withAlphaComponent(0.92),
+                    .font: font ?? NSFont.systemFont(ofSize: 12, weight: .semibold)
+                ]
+            )
+        case .glass:
+            layer?.cornerRadius = 7
+            layer?.backgroundColor = nil
+            layer?.borderWidth = 0
+            contentTintColor = nil
+        }
+    }
 
     override func rightMouseDown(with event: NSEvent) {
         guard let menu = barMenuProvider?() else {

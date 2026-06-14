@@ -25,6 +25,7 @@ open dist/MagicBar.app
 - Lets you drag the bar background and snap it to bottom-left, bottom-center, or bottom-right.
 - Supports Automatic, Small, Medium, and Large sizing. Automatic is the default and scales from each display's usable width.
 - Keeps bar size and Touch Bar visibility independent per display.
+- Includes Classic and Glass Touch Bar styles, with Classic aiming for the original MacBook Pro Touch Bar look.
 - Provides a bar-level right-click menu for snap position, centering all bars, resizing, hiding/showing bars, resetting layout, and Touch Bar visibility.
 - Provides a richer Preferences window for global defaults, per-display layout, pinned app ordering, and app selection.
 - Lists pinned apps first, then currently running regular apps.
