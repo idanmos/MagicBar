@@ -27,6 +27,8 @@ open dist/MagicBar.app
 - Provides a bar-level right-click menu for snap position, centering all bars, resizing, hiding/showing bars, resetting layout, and command strip visibility.
 - Lists pinned apps first, then currently running regular apps.
 - Launches pinned apps or activates running apps when clicked.
+- Lets you drop `.app` files onto the bar to pin them.
+- Lets you drop files or folders onto an app icon to open them with that app.
 - Supports right-click app actions: open, pin, unpin, hide, quit, and force quit.
 - Updates when apps launch, quit, activate, hide, or unhide.
 - Rebuilds bars when monitor layout changes.

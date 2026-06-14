@@ -18,6 +18,7 @@ final class MagicBarView: NSVisualEffectView {
         wantsLayer = true
         layer?.cornerRadius = metrics.cornerRadius
         layer?.masksToBounds = true
+        registerForDraggedTypes([.fileURL])
 
         setupLayout()
         reload()
@@ -30,6 +31,25 @@ final class MagicBarView: NSVisualEffectView {
     override func mouseDown(with event: NSEvent) {
         window?.performDrag(with: event)
         onBackgroundDragEnded?()
+    }
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        draggedFileURLs(from: sender).contains { AppCatalog.bundleIdentifier(forApplicationAt: $0) != nil } ? .copy : []
+    }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        let bundleIDs = draggedFileURLs(from: sender)
+            .compactMap { AppCatalog.bundleIdentifier(forApplicationAt: $0) }
+
+        guard !bundleIDs.isEmpty else { return false }
+
+        var pinned = Settings.shared.pinnedAppBundleIDs
+        for bundleID in bundleIDs where !pinned.contains(bundleID) {
+            pinned.append(bundleID)
+        }
+        Settings.shared.pinnedAppBundleIDs = pinned
+        reload()
+        return true
     }
 
     func reload() {
@@ -100,7 +120,9 @@ final class MagicBarView: NSVisualEffectView {
     }
 
     private func appButton(for app: AppItem) -> NSView {
-        let container = NSView()
+        let container = AppIconDropView(bundleID: app.bundleID) { bundleID, fileURLs in
+            AppCatalog.open(fileURLs, with: bundleID)
+        }
         container.translatesAutoresizingMaskIntoConstraints = false
         container.wantsLayer = true
         container.layer?.cornerRadius = 12
@@ -110,9 +132,13 @@ final class MagicBarView: NSVisualEffectView {
         }
 
         let button = NSButton()
+        button.title = ""
+        button.attributedTitle = NSAttributedString(string: "")
+        button.alternateTitle = ""
         button.isBordered = false
         button.bezelStyle = .regularSquare
         button.image = app.icon
+        button.imagePosition = .imageOnly
         button.imageScaling = .scaleProportionallyUpOrDown
         button.toolTip = app.isRunning ? app.name : "\(app.name) (pinned)"
         button.target = self
@@ -247,4 +273,51 @@ final class MagicBarView: NSVisualEffectView {
     }
 
     private var commandRegistry: [String: MagicCommand] = [:]
+
+    private func draggedFileURLs(from sender: NSDraggingInfo) -> [URL] {
+        sender.draggingPasteboard.readObjects(forClasses: [NSURL.self], options: nil) as? [URL] ?? []
+    }
+}
+
+@MainActor
+final class AppIconDropView: NSView {
+    private let bundleID: String
+    private let onFileDrop: (String, [URL]) -> Void
+
+    init(bundleID: String, onFileDrop: @escaping (String, [URL]) -> Void) {
+        self.bundleID = bundleID
+        self.onFileDrop = onFileDrop
+        super.init(frame: .zero)
+        registerForDraggedTypes([.fileURL])
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        draggedFileURLs(from: sender).isEmpty ? [] : .copy
+    }
+
+    override func draggingExited(_ sender: NSDraggingInfo?) {
+        layer?.borderWidth = 0
+    }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        layer?.borderWidth = 0
+        let urls = draggedFileURLs(from: sender)
+        guard !urls.isEmpty else { return false }
+        onFileDrop(bundleID, urls)
+        return true
+    }
+
+    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
+        layer?.borderWidth = 1.5
+        layer?.borderColor = NSColor.controlAccentColor.withAlphaComponent(0.75).cgColor
+        return .copy
+    }
+
+    private func draggedFileURLs(from sender: NSDraggingInfo) -> [URL] {
+        sender.draggingPasteboard.readObjects(forClasses: [NSURL.self], options: nil) as? [URL] ?? []
+    }
 }

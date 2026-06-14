@@ -47,6 +47,18 @@ enum AppCatalog {
         NSWorkspace.shared.openApplication(at: url, configuration: configuration)
     }
 
+    static func open(_ fileURLs: [URL], with bundleID: String) {
+        guard let appURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return }
+
+        let configuration = NSWorkspace.OpenConfiguration()
+        NSWorkspace.shared.open(fileURLs, withApplicationAt: appURL, configuration: configuration)
+    }
+
+    static func bundleIdentifier(forApplicationAt url: URL) -> String? {
+        guard url.pathExtension.lowercased() == "app" else { return nil }
+        return Bundle(url: url)?.bundleIdentifier
+    }
+
     static func hide(bundleID: String) {
         NSWorkspace.shared.runningApplications
             .filter { $0.bundleIdentifier == bundleID }
