@@ -158,6 +158,10 @@ final class Settings {
         defaults.set(position.rawValue, forKey: displayPositionPrefix + displayKey)
     }
 
+    func resetHorizontalPosition(for displayKey: String) {
+        defaults.removeObject(forKey: displayPositionPrefix + displayKey)
+    }
+
     func sizeMode(for displayKey: String) -> MagicBarSizeMode {
         guard
             let value = defaults.string(forKey: displaySizeModePrefix + displayKey),
@@ -173,6 +177,10 @@ final class Settings {
         defaults.set(mode.rawValue, forKey: displaySizeModePrefix + displayKey)
     }
 
+    func resetSizeMode(for displayKey: String) {
+        defaults.removeObject(forKey: displaySizeModePrefix + displayKey)
+    }
+
     func isTouchBarVisible(for displayKey: String) -> Bool {
         let key = displayTouchBarPrefix + displayKey
         guard defaults.object(forKey: key) != nil else {
@@ -183,6 +191,17 @@ final class Settings {
 
     func setTouchBarVisible(_ visible: Bool, for displayKey: String) {
         defaults.set(visible, forKey: displayTouchBarPrefix + displayKey)
+    }
+
+    func resetTouchBarVisibility(for displayKey: String) {
+        defaults.removeObject(forKey: displayTouchBarPrefix + displayKey)
+    }
+
+    func resetDisplayLayout(for displayKey: String) {
+        resetHorizontalPosition(for: displayKey)
+        resetSizeMode(for: displayKey)
+        resetTouchBarVisibility(for: displayKey)
+        setDisplay(displayKey, hidden: false)
     }
 
     func resetAllHorizontalPositions() {
