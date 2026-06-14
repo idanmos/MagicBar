@@ -67,8 +67,10 @@ final class MagicBarView: NSVisualEffectView {
 
         appStack.orientation = .horizontal
         appStack.alignment = .centerY
+        appStack.distribution = .fill
         appStack.spacing = metrics.appSpacing
-        appStack.setHuggingPriority(.defaultLow, for: .horizontal)
+        appStack.setHuggingPriority(.required, for: .horizontal)
+        appStack.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
         contextLabel.font = .systemFont(ofSize: 11, weight: .semibold)
         contextLabel.textColor = .secondaryLabelColor

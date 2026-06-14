@@ -25,12 +25,14 @@ enum AppCatalog {
         for bundleID in Settings.shared.pinnedAppBundleIDs {
             guard seen.insert(bundleID).inserted else { continue }
             let running = runningByBundleID[bundleID]
-            items.append(item(bundleID: bundleID, running: running))
+            guard let item = item(bundleID: bundleID, running: running) else { continue }
+            items.append(item)
         }
 
         for app in runningApps.sorted(by: { ($0.localizedName ?? "") < ($1.localizedName ?? "") }) {
             guard let bundleID = app.bundleIdentifier, seen.insert(bundleID).inserted else { continue }
-            items.append(item(bundleID: bundleID, running: app))
+            guard let item = item(bundleID: bundleID, running: app) else { continue }
+            items.append(item)
         }
 
         return Array(items.prefix(limit))
@@ -77,10 +79,14 @@ enum AppCatalog {
             .forEach { $0.forceTerminate() }
     }
 
-    private static func item(bundleID: String, running: NSRunningApplication?) -> AppItem {
+    private static func item(bundleID: String, running: NSRunningApplication?) -> AppItem? {
         let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID)
+        guard running != nil || url != nil else { return nil }
+
         let name = running?.localizedName ?? url?.deletingPathExtension().lastPathComponent ?? fallbackName(for: bundleID)
-        let icon = running?.icon ?? url.map { NSWorkspace.shared.icon(forFile: $0.path) }
+        let icon = running?.icon
+            ?? url.map { NSWorkspace.shared.icon(forFile: $0.path) }
+            ?? NSImage(named: NSImage.applicationIconName)
 
         return AppItem(bundleID: bundleID, name: name, icon: icon, runningApplication: running)
     }
