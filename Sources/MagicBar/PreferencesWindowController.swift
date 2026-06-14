@@ -2,24 +2,60 @@ import AppKit
 
 @MainActor
 final class PreferencesWindowController: NSWindowController {
+    private enum Pane: String, CaseIterable {
+        case general = "General"
+        case displays = "Displays"
+        case touchBar = "Touch Bar"
+        case apps = "Apps"
+        case permissions = "Permissions"
+
+        var symbolName: String {
+            switch self {
+            case .general: return "gearshape"
+            case .displays: return "display.2"
+            case .touchBar: return "rectangle.bottomthird.inset.filled"
+            case .apps: return "app.badge"
+            case .permissions: return "lock.shield"
+            }
+        }
+
+        var subtitle: String {
+            switch self {
+            case .general:
+                return "Manage defaults and layout recovery."
+            case .displays:
+                return "Configure each screen independently."
+            case .touchBar:
+                return "Style and visibility for contextual controls."
+            case .apps:
+                return "Choose and reorder pinned apps."
+            case .permissions:
+                return "Accessibility and system control permissions."
+            }
+        }
+    }
+
     private let onChange: () -> Void
     private let pinnedField = NSTextField()
     private let pinnedPopup = NSPopUpButton()
-    private let contentView = NSView()
+    private let contentContainer = NSView()
+    private let sidebarStack = NSStackView()
+    private var selectedPane: Pane = .general
+    private var sidebarButtons: [Pane: NSButton] = [:]
 
     init(onChange: @escaping () -> Void) {
         self.onChange = onChange
 
         let viewController = NSViewController()
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 760, height: 680),
+            contentRect: NSRect(x: 0, y: 0, width: 820, height: 620),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,
             defer: false
         )
-        window.title = "MagicBar Preferences"
+        window.title = "MagicBar"
         window.center()
-        window.contentMinSize = NSSize(width: 680, height: 520)
+        window.contentMinSize = NSSize(width: 760, height: 520)
         window.contentViewController = viewController
 
         super.init(window: window)
@@ -32,134 +68,269 @@ final class PreferencesWindowController: NSWindowController {
     }
 
     private func makeView() -> NSView {
+        let root = NSView()
+        root.wantsLayer = true
+        root.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
+
+        let sidebar = makeSidebar()
+        let content = makeContentShell()
+
+        root.addSubview(sidebar)
+        root.addSubview(content)
+
+        NSLayoutConstraint.activate([
+            sidebar.leadingAnchor.constraint(equalTo: root.leadingAnchor),
+            sidebar.topAnchor.constraint(equalTo: root.topAnchor),
+            sidebar.bottomAnchor.constraint(equalTo: root.bottomAnchor),
+            sidebar.widthAnchor.constraint(equalToConstant: 220),
+
+            content.leadingAnchor.constraint(equalTo: sidebar.trailingAnchor),
+            content.trailingAnchor.constraint(equalTo: root.trailingAnchor),
+            content.topAnchor.constraint(equalTo: root.topAnchor),
+            content.bottomAnchor.constraint(equalTo: root.bottomAnchor)
+        ])
+
+        rebuildSidebar()
+        rebuildContent()
+        return root
+    }
+
+    private func makeSidebar() -> NSView {
+        let sidebar = NSView()
+        sidebar.wantsLayer = true
+        sidebar.layer?.backgroundColor = NSColor.controlBackgroundColor.withAlphaComponent(0.48).cgColor
+        sidebar.translatesAutoresizingMaskIntoConstraints = false
+
+        let search = NSSearchField()
+        search.placeholderString = "Search"
+        search.translatesAutoresizingMaskIntoConstraints = false
+
+        sidebarStack.orientation = .vertical
+        sidebarStack.alignment = .leading
+        sidebarStack.spacing = 6
+        sidebarStack.translatesAutoresizingMaskIntoConstraints = false
+
+        sidebar.addSubview(search)
+        sidebar.addSubview(sidebarStack)
+
+        NSLayoutConstraint.activate([
+            search.leadingAnchor.constraint(equalTo: sidebar.leadingAnchor, constant: 14),
+            search.trailingAnchor.constraint(equalTo: sidebar.trailingAnchor, constant: -14),
+            search.topAnchor.constraint(equalTo: sidebar.topAnchor, constant: 52),
+
+            sidebarStack.leadingAnchor.constraint(equalTo: sidebar.leadingAnchor, constant: 14),
+            sidebarStack.trailingAnchor.constraint(equalTo: sidebar.trailingAnchor, constant: -14),
+            sidebarStack.topAnchor.constraint(equalTo: search.bottomAnchor, constant: 18)
+        ])
+
+        return sidebar
+    }
+
+    private func makeContentShell() -> NSView {
         let scrollView = NSScrollView()
         scrollView.hasVerticalScroller = true
         scrollView.drawsBackground = false
+        scrollView.translatesAutoresizingMaskIntoConstraints = false
 
-        contentView.translatesAutoresizingMaskIntoConstraints = false
-        rebuildContent()
-        scrollView.documentView = contentView
-
-        NSLayoutConstraint.activate([
-            contentView.widthAnchor.constraint(equalTo: scrollView.contentView.widthAnchor)
-        ])
+        contentContainer.translatesAutoresizingMaskIntoConstraints = false
+        scrollView.documentView = contentContainer
+        contentContainer.widthAnchor.constraint(equalTo: scrollView.contentView.widthAnchor).isActive = true
 
         return scrollView
     }
 
+    private func rebuildSidebar() {
+        sidebarStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        sidebarButtons.removeAll()
+
+        for pane in Pane.allCases {
+            let button = NSButton(title: pane.rawValue, target: self, action: #selector(selectPane(_:)))
+            button.identifier = NSUserInterfaceItemIdentifier(pane.rawValue)
+            button.bezelStyle = .regularSquare
+            button.isBordered = false
+            button.alignment = .left
+            button.image = NSImage(systemSymbolName: pane.symbolName, accessibilityDescription: pane.rawValue)
+            button.imagePosition = .imageLeading
+            button.contentTintColor = pane == selectedPane ? .white : .labelColor
+            button.wantsLayer = true
+            button.layer?.cornerRadius = 7
+            button.layer?.backgroundColor = pane == selectedPane
+                ? NSColor.controlAccentColor.cgColor
+                : NSColor.clear.cgColor
+            button.translatesAutoresizingMaskIntoConstraints = false
+            button.widthAnchor.constraint(equalToConstant: 192).isActive = true
+            button.heightAnchor.constraint(equalToConstant: 32).isActive = true
+
+            sidebarButtons[pane] = button
+            sidebarStack.addArrangedSubview(button)
+        }
+    }
+
     private func rebuildContent() {
-        contentView.subviews.forEach { $0.removeFromSuperview() }
+        contentContainer.subviews.forEach { $0.removeFromSuperview() }
 
         let root = NSStackView()
         root.orientation = .vertical
         root.alignment = .leading
-        root.spacing = 20
-        root.edgeInsets = NSEdgeInsets(top: 24, left: 24, bottom: 24, right: 24)
+        root.spacing = 18
+        root.edgeInsets = NSEdgeInsets(top: 32, left: 28, bottom: 32, right: 28)
         root.translatesAutoresizingMaskIntoConstraints = false
 
-        contentView.addSubview(root)
+        contentContainer.addSubview(root)
         NSLayoutConstraint.activate([
-            root.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
-            root.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
-            root.topAnchor.constraint(equalTo: contentView.topAnchor),
-            root.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
+            root.leadingAnchor.constraint(equalTo: contentContainer.leadingAnchor),
+            root.trailingAnchor.constraint(equalTo: contentContainer.trailingAnchor),
+            root.topAnchor.constraint(equalTo: contentContainer.topAnchor),
+            root.bottomAnchor.constraint(equalTo: contentContainer.bottomAnchor)
         ])
 
-        root.addArrangedSubview(sectionTitle("General"))
-        root.addArrangedSubview(checkbox(
-            title: "Show MagicBar on the primary display",
-            isOn: Settings.shared.showOnPrimaryScreen,
-            action: #selector(togglePrimaryDisplay(_:))
-        ))
-        root.addArrangedSubview(checkbox(
-            title: "Show Touch Bar by default",
-            isOn: Settings.shared.showContextStrip,
-            action: #selector(toggleDefaultTouchBar(_:))
-        ))
-        root.addArrangedSubview(touchBarThemePicker())
-        root.addArrangedSubview(defaultSizePicker())
-        root.addArrangedSubview(buttonRow([
-            button("Reset Layout", action: #selector(resetLayout)),
-            button(accessibilityTitle(), action: #selector(requestAccessibilityPermission))
-        ]))
+        root.addArrangedSubview(hero(for: selectedPane))
 
-        root.addArrangedSubview(sectionTitle("Displays"))
-        root.addArrangedSubview(description("Each display can have its own position, size, Touch Bar visibility, and hidden state."))
-        for (index, screen) in NSScreen.screens.enumerated() {
-            root.addArrangedSubview(displayRow(for: screen, displayIndex: index + 1))
+        switch selectedPane {
+        case .general:
+            root.addArrangedSubview(group([
+                checkboxRow(title: "Show MagicBar on primary display", isOn: Settings.shared.showOnPrimaryScreen, action: #selector(togglePrimaryDisplay(_:))),
+                pickerRow(title: "Default size", labels: MagicBarSizeMode.allCases.map(\.displayName), selected: MagicBarSizeMode.allCases.firstIndex(of: Settings.shared.sizeMode) ?? 0, action: #selector(defaultSizeModeChanged(_:))),
+                actionRow(title: "Reset all layout settings", buttonTitle: "Reset Layout", action: #selector(resetLayout))
+            ]))
+        case .displays:
+            root.addArrangedSubview(description("Each display can use its own position, size, Touch Bar visibility, and hidden state."))
+            for (index, screen) in NSScreen.screens.enumerated() {
+                root.addArrangedSubview(displayGroup(for: screen, displayIndex: index + 1))
+            }
+        case .touchBar:
+            root.addArrangedSubview(group([
+                checkboxRow(title: "Show Touch Bar by default", isOn: Settings.shared.showContextStrip, action: #selector(toggleDefaultTouchBar(_:))),
+                pickerRow(title: "Touch Bar style", labels: TouchBarTheme.allCases.map(\.displayName), selected: TouchBarTheme.allCases.firstIndex(of: Settings.shared.touchBarTheme) ?? 0, action: #selector(touchBarThemeChanged(_:)))
+            ]))
+        case .apps:
+            root.addArrangedSubview(group([
+                pinnedControls(),
+                pinnedEditor()
+            ]))
+        case .permissions:
+            root.addArrangedSubview(group([
+                actionRow(title: accessibilityTitle(), buttonTitle: "Request Permission", action: #selector(requestAccessibilityPermission))
+            ]))
         }
-
-        root.addArrangedSubview(sectionTitle("Pinned Apps"))
-        root.addArrangedSubview(description("Pinned apps appear first. Running apps still appear after them."))
-        root.addArrangedSubview(pinnedControls())
-        root.addArrangedSubview(pinnedEditor())
     }
 
-    private func displayRow(for screen: NSScreen, displayIndex: Int) -> NSView {
+    private func hero(for pane: Pane) -> NSView {
+        let stack = NSStackView()
+        stack.orientation = .vertical
+        stack.alignment = .centerX
+        stack.spacing = 8
+        stack.translatesAutoresizingMaskIntoConstraints = false
+
+        let icon = NSImageView(image: NSImage(systemSymbolName: pane.symbolName, accessibilityDescription: pane.rawValue) ?? NSImage())
+        icon.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 34, weight: .regular)
+        icon.contentTintColor = .secondaryLabelColor
+
+        let title = NSTextField(labelWithString: pane.rawValue)
+        title.font = .systemFont(ofSize: 26, weight: .bold)
+
+        let subtitle = NSTextField(labelWithString: pane.subtitle)
+        subtitle.font = .systemFont(ofSize: 13)
+        subtitle.textColor = .secondaryLabelColor
+        subtitle.alignment = .center
+
+        stack.addArrangedSubview(icon)
+        stack.addArrangedSubview(title)
+        stack.addArrangedSubview(subtitle)
+        stack.widthAnchor.constraint(equalToConstant: 520).isActive = true
+        return stack
+    }
+
+    private func group(_ rows: [NSView]) -> NSView {
+        let stack = NSStackView()
+        stack.orientation = .vertical
+        stack.alignment = .leading
+        stack.spacing = 0
+        stack.edgeInsets = NSEdgeInsets(top: 4, left: 10, bottom: 4, right: 10)
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        stack.wantsLayer = true
+        stack.layer?.cornerRadius = 12
+        stack.layer?.backgroundColor = NSColor.controlBackgroundColor.withAlphaComponent(0.72).cgColor
+
+        for (index, row) in rows.enumerated() {
+            stack.addArrangedSubview(row)
+            if index < rows.count - 1 {
+                stack.addArrangedSubview(hairline())
+            }
+        }
+
+        stack.widthAnchor.constraint(equalToConstant: 520).isActive = true
+        return stack
+    }
+
+    private func displayGroup(for screen: NSScreen, displayIndex: Int) -> NSView {
         let displayKey = MagicBarWindow.displayKey(for: screen, displayIndex: displayIndex)
-        let row = NSStackView()
-        row.orientation = .horizontal
-        row.alignment = .centerY
-        row.spacing = 10
+        let show = checkboxRow(title: "Show this bar", isOn: !Settings.shared.isDisplayHidden(displayKey), action: #selector(displayShowChanged(_:)), identifier: displayKey)
+        let touch = checkboxRow(title: "Show Touch Bar", isOn: Settings.shared.isTouchBarVisible(for: displayKey), action: #selector(displayTouchBarChanged(_:)), identifier: displayKey)
+        let position = pickerRow(title: "Position", labels: ["Left", "Center", "Right"], selected: segment(for: Settings.shared.horizontalPosition(for: displayKey)), action: #selector(displayPositionChanged(_:)), identifier: displayKey)
+        let size = pickerRow(title: "Size", labels: MagicBarSizeMode.allCases.map(\.displayName), selected: MagicBarSizeMode.allCases.firstIndex(of: Settings.shared.sizeMode(for: displayKey)) ?? 0, action: #selector(displaySizeChanged(_:)), identifier: displayKey)
+        let reset = actionRow(title: displayName(for: screen, displayIndex: displayIndex), buttonTitle: "Reset", action: #selector(resetDisplay(_:)), identifier: displayKey)
+        return group([reset, show, touch, position, size])
+    }
 
-        let label = NSTextField(labelWithString: displayName(for: screen, displayIndex: displayIndex))
-        label.font = .systemFont(ofSize: 13, weight: .medium)
-        label.widthAnchor.constraint(equalToConstant: 150).isActive = true
+    private func checkboxRow(title: String, isOn: Bool, action: Selector, identifier: String? = nil) -> NSView {
+        let checkbox = checkbox(title: "", isOn: isOn, action: action)
+        checkbox.identifier = identifier.map { NSUserInterfaceItemIdentifier($0) }
+        return row(title: title, trailing: checkbox)
+    }
 
-        let show = checkbox(title: "Show", isOn: !Settings.shared.isDisplayHidden(displayKey), action: #selector(displayShowChanged(_:)))
-        show.identifier = NSUserInterfaceItemIdentifier(displayKey)
-        show.widthAnchor.constraint(equalToConstant: 70).isActive = true
+    private func pickerRow(title: String, labels: [String], selected: Int, action: Selector, identifier: String? = nil) -> NSView {
+        let control = NSSegmentedControl(labels: labels, trackingMode: .selectOne, target: self, action: action)
+        control.selectedSegment = selected
+        control.identifier = identifier.map { NSUserInterfaceItemIdentifier($0) }
+        return row(title: title, trailing: control)
+    }
 
-        let touch = checkbox(title: "Touch Bar", isOn: Settings.shared.isTouchBarVisible(for: displayKey), action: #selector(displayTouchBarChanged(_:)))
-        touch.identifier = NSUserInterfaceItemIdentifier(displayKey)
-        touch.widthAnchor.constraint(equalToConstant: 105).isActive = true
+    private func actionRow(title: String, buttonTitle: String, action: Selector, identifier: String? = nil) -> NSView {
+        let control = button(buttonTitle, action: action)
+        control.identifier = identifier.map { NSUserInterfaceItemIdentifier($0) }
+        return row(title: title, trailing: control)
+    }
 
-        let position = NSSegmentedControl(
-            labels: ["Left", "Center", "Right"],
-            trackingMode: .selectOne,
-            target: self,
-            action: #selector(displayPositionChanged(_:))
-        )
-        position.identifier = NSUserInterfaceItemIdentifier(displayKey)
-        position.selectedSegment = segment(for: Settings.shared.horizontalPosition(for: displayKey))
+    private func row(title: String, trailing: NSView) -> NSView {
+        let view = NSStackView()
+        view.orientation = .horizontal
+        view.alignment = .centerY
+        view.spacing = 12
+        view.edgeInsets = NSEdgeInsets(top: 10, left: 0, bottom: 10, right: 0)
 
-        let size = NSSegmentedControl(
-            labels: MagicBarSizeMode.allCases.map(\.displayName),
-            trackingMode: .selectOne,
-            target: self,
-            action: #selector(displaySizeChanged(_:))
-        )
-        size.identifier = NSUserInterfaceItemIdentifier(displayKey)
-        size.selectedSegment = MagicBarSizeMode.allCases.firstIndex(of: Settings.shared.sizeMode(for: displayKey)) ?? 0
+        let label = NSTextField(labelWithString: title)
+        label.font = .systemFont(ofSize: 13)
+        label.setContentHuggingPriority(.defaultLow, for: .horizontal)
 
-        let reset = button("Reset", action: #selector(resetDisplay(_:)))
-        reset.identifier = NSUserInterfaceItemIdentifier(displayKey)
-
-        row.addArrangedSubview(label)
-        row.addArrangedSubview(show)
-        row.addArrangedSubview(touch)
-        row.addArrangedSubview(position)
-        row.addArrangedSubview(size)
-        row.addArrangedSubview(reset)
-        return row
+        view.addArrangedSubview(label)
+        view.addArrangedSubview(spacer())
+        view.addArrangedSubview(trailing)
+        view.widthAnchor.constraint(equalToConstant: 500).isActive = true
+        return view
     }
 
     private func pinnedControls() -> NSView {
         refreshPinnedPopup()
 
-        let row = NSStackView()
-        row.orientation = .horizontal
-        row.alignment = .centerY
-        row.spacing = 8
+        let stack = NSStackView()
+        stack.orientation = .vertical
+        stack.alignment = .leading
+        stack.spacing = 10
+        stack.edgeInsets = NSEdgeInsets(top: 10, left: 0, bottom: 10, right: 0)
 
-        pinnedPopup.widthAnchor.constraint(equalToConstant: 220).isActive = true
-        row.addArrangedSubview(pinnedPopup)
-        row.addArrangedSubview(button("Move Left", action: #selector(movePinnedLeft)))
-        row.addArrangedSubview(button("Move Right", action: #selector(movePinnedRight)))
-        row.addArrangedSubview(button("Remove", action: #selector(removeSelectedPinnedApp)))
-        row.addArrangedSubview(button("Add App...", action: #selector(addAppFromApplications)))
-        row.addArrangedSubview(button("Reset Defaults", action: #selector(resetPinnedApps)))
-        return row
+        let picker = row(title: "Selected app", trailing: pinnedPopup)
+        pinnedPopup.widthAnchor.constraint(equalToConstant: 230).isActive = true
+
+        stack.addArrangedSubview(picker)
+        stack.addArrangedSubview(buttonRow([
+            button("Move Left", action: #selector(movePinnedLeft)),
+            button("Move Right", action: #selector(movePinnedRight)),
+            button("Remove", action: #selector(removeSelectedPinnedApp)),
+            button("Add App...", action: #selector(addAppFromApplications)),
+            button("Reset Defaults", action: #selector(resetPinnedApps))
+        ]))
+        return stack
     }
 
     private func pinnedEditor() -> NSView {
@@ -171,20 +342,18 @@ final class PreferencesWindowController: NSWindowController {
         pinnedField.isSelectable = true
         pinnedField.translatesAutoresizingMaskIntoConstraints = false
 
-        let root = NSStackView()
-        root.orientation = .vertical
-        root.alignment = .leading
-        root.spacing = 8
-        root.addArrangedSubview(description("Advanced: edit bundle identifiers directly, one per line."))
-        root.addArrangedSubview(pinnedField)
-        root.addArrangedSubview(button("Save Bundle Identifiers", action: #selector(savePinnedApps)))
+        let stack = NSStackView()
+        stack.orientation = .vertical
+        stack.alignment = .leading
+        stack.spacing = 8
+        stack.edgeInsets = NSEdgeInsets(top: 10, left: 0, bottom: 10, right: 0)
+        stack.addArrangedSubview(description("Advanced bundle identifiers"))
+        stack.addArrangedSubview(pinnedField)
+        stack.addArrangedSubview(button("Save Bundle Identifiers", action: #selector(savePinnedApps)))
 
-        NSLayoutConstraint.activate([
-            pinnedField.widthAnchor.constraint(equalToConstant: 700),
-            pinnedField.heightAnchor.constraint(equalToConstant: 96)
-        ])
-
-        return root
+        pinnedField.widthAnchor.constraint(equalToConstant: 500).isActive = true
+        pinnedField.heightAnchor.constraint(equalToConstant: 96).isActive = true
+        return stack
     }
 
     private func refreshPinnedPopup() {
@@ -193,12 +362,6 @@ final class PreferencesWindowController: NSWindowController {
             pinnedPopup.addItem(withTitle: appName(for: bundleID))
             pinnedPopup.lastItem?.representedObject = bundleID
         }
-    }
-
-    private func sectionTitle(_ value: String) -> NSTextField {
-        let field = NSTextField(labelWithString: value)
-        field.font = .systemFont(ofSize: 16, weight: .semibold)
-        return field
     }
 
     private func description(_ value: String) -> NSTextField {
@@ -226,50 +389,29 @@ final class PreferencesWindowController: NSWindowController {
         return row
     }
 
-    private func defaultSizePicker() -> NSView {
-        let row = NSStackView()
-        row.orientation = .horizontal
-        row.alignment = .centerY
-        row.spacing = 10
-
-        let label = NSTextField(labelWithString: "Default size")
-        label.font = .systemFont(ofSize: 13)
-        label.widthAnchor.constraint(equalToConstant: 150).isActive = true
-
-        let control = NSSegmentedControl(
-            labels: MagicBarSizeMode.allCases.map(\.displayName),
-            trackingMode: .selectOne,
-            target: self,
-            action: #selector(defaultSizeModeChanged(_:))
-        )
-        control.selectedSegment = MagicBarSizeMode.allCases.firstIndex(of: Settings.shared.sizeMode) ?? 0
-
-        row.addArrangedSubview(label)
-        row.addArrangedSubview(control)
-        return row
+    private func hairline() -> NSView {
+        let line = NSBox()
+        line.boxType = .separator
+        line.translatesAutoresizingMaskIntoConstraints = false
+        line.widthAnchor.constraint(equalToConstant: 500).isActive = true
+        return line
     }
 
-    private func touchBarThemePicker() -> NSView {
-        let row = NSStackView()
-        row.orientation = .horizontal
-        row.alignment = .centerY
-        row.spacing = 10
+    private func spacer() -> NSView {
+        let view = NSView()
+        view.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        return view
+    }
 
-        let label = NSTextField(labelWithString: "Touch Bar style")
-        label.font = .systemFont(ofSize: 13)
-        label.widthAnchor.constraint(equalToConstant: 150).isActive = true
+    @objc private func selectPane(_ sender: NSButton) {
+        guard
+            let value = sender.identifier?.rawValue,
+            let pane = Pane(rawValue: value)
+        else { return }
 
-        let control = NSSegmentedControl(
-            labels: TouchBarTheme.allCases.map(\.displayName),
-            trackingMode: .selectOne,
-            target: self,
-            action: #selector(touchBarThemeChanged(_:))
-        )
-        control.selectedSegment = TouchBarTheme.allCases.firstIndex(of: Settings.shared.touchBarTheme) ?? 0
-
-        row.addArrangedSubview(label)
-        row.addArrangedSubview(control)
-        return row
+        selectedPane = pane
+        rebuildSidebar()
+        rebuildContent()
     }
 
     @objc private func togglePrimaryDisplay(_ sender: NSButton) {
@@ -395,7 +537,7 @@ final class PreferencesWindowController: NSWindowController {
     private func accessibilityTitle() -> String {
         WindowManager.isAccessibilityTrusted
             ? "Accessibility Permission Granted"
-            : "Request Accessibility Permission"
+            : "Accessibility permission is required for window snapping and system key controls."
     }
 
     private func displayName(for screen: NSScreen, displayIndex: Int) -> String {

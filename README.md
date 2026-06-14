@@ -27,7 +27,7 @@ open dist/MagicBar.app
 - Keeps bar size and Touch Bar visibility independent per display.
 - Includes Classic and Glass Touch Bar styles, with Classic aiming for the original MacBook Pro Touch Bar look.
 - Provides a bar-level right-click menu for snap position, centering all bars, resizing, hiding/showing bars, resetting layout, and Touch Bar visibility.
-- Provides a richer Preferences window for global defaults, per-display layout, pinned app ordering, and app selection.
+- Provides a macOS System Settings-style Preferences window with sidebar panes for General, Displays, Touch Bar, Apps, and Permissions.
 - Lists pinned apps first, then currently running regular apps.
 - Launches pinned apps or activates running apps when clicked.
 - Lets you drop `.app` files onto the bar to pin them.
