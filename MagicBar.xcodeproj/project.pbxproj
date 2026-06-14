@@ -23,6 +23,7 @@
 		01000000000000000000010E /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01000000000000000000000E /* main.swift */; };
 		01000000000000000000010F /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 01000000000000000000000F /* AppIcon.icns */; };
 		010000000000000000000110 /* MagicBarIcon.png in Resources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000010 /* MagicBarIcon.png */; };
+		010000000000000000000111 /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000013 /* L10n.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -44,6 +45,7 @@
 		010000000000000000000010 /* MagicBarIcon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = MagicBarIcon.png; sourceTree = "<group>"; };
 		010000000000000000000011 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		010000000000000000000012 /* MagicBar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MagicBar.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		010000000000000000000013 /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -78,6 +80,7 @@
 				010000000000000000000006 /* InputSenders.swift */,
 				010000000000000000000007 /* MagicBarView.swift */,
 				010000000000000000000008 /* MagicBarWindow.swift */,
+				010000000000000000000013 /* L10n.swift */,
 				010000000000000000000009 /* OverlayController.swift */,
 				01000000000000000000000A /* PreferencesWindowController.swift */,
 				01000000000000000000000B /* Settings.swift */,
@@ -184,6 +187,7 @@
 				010000000000000000000106 /* InputSenders.swift in Sources */,
 				010000000000000000000107 /* MagicBarView.swift in Sources */,
 				010000000000000000000108 /* MagicBarWindow.swift in Sources */,
+				010000000000000000000111 /* L10n.swift in Sources */,
 				010000000000000000000109 /* OverlayController.swift in Sources */,
 				01000000000000000000010A /* PreferencesWindowController.swift in Sources */,
 				01000000000000000000010B /* Settings.swift in Sources */,

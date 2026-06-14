@@ -196,7 +196,7 @@ final class MagicBarView: NSVisualEffectView {
         button.image = app.icon
         button.imagePosition = .imageOnly
         button.imageScaling = .scaleProportionallyUpOrDown
-        button.toolTip = app.isRunning ? app.name : "\(app.name) (pinned)"
+        button.toolTip = app.isRunning ? app.name : L10n.text("%@ (pinned)", app.name)
         button.target = self
         button.action = #selector(launchOrActivateApp(_:))
         button.identifier = NSUserInterfaceItemIdentifier(app.bundleID)
@@ -251,21 +251,21 @@ final class MagicBarView: NSVisualEffectView {
     private func appMenu(for app: AppItem) -> NSMenu {
         let menu = NSMenu(title: app.name)
 
-        menu.addItem(menuItem("Open / Activate", representedObject: app.bundleID, action: #selector(menuOpenApp(_:))))
-        menu.addItem(menuItem("Pin App", representedObject: app.bundleID, action: #selector(menuPinApp(_:))))
-        menu.addItem(menuItem("Unpin App", representedObject: app.bundleID, action: #selector(menuUnpinApp(_:))))
+        menu.addItem(menuItem(L10n.text("Open / Activate"), representedObject: app.bundleID, action: #selector(menuOpenApp(_:))))
+        menu.addItem(menuItem(L10n.text("Pin App"), representedObject: app.bundleID, action: #selector(menuPinApp(_:))))
+        menu.addItem(menuItem(L10n.text("Unpin App"), representedObject: app.bundleID, action: #selector(menuUnpinApp(_:))))
 
         if Settings.shared.isPinnedApp(app.bundleID, for: displayKey) {
             menu.addItem(NSMenuItem.separator())
-            menu.addItem(menuItem("Move Left", representedObject: app.bundleID, action: #selector(menuMovePinnedAppLeft(_:))))
-            menu.addItem(menuItem("Move Right", representedObject: app.bundleID, action: #selector(menuMovePinnedAppRight(_:))))
+            menu.addItem(menuItem(L10n.text("Move Left"), representedObject: app.bundleID, action: #selector(menuMovePinnedAppLeft(_:))))
+            menu.addItem(menuItem(L10n.text("Move Right"), representedObject: app.bundleID, action: #selector(menuMovePinnedAppRight(_:))))
         }
 
         if app.isRunning {
             menu.addItem(NSMenuItem.separator())
-            menu.addItem(menuItem("Hide", representedObject: app.bundleID, action: #selector(menuHideApp(_:))))
-            menu.addItem(menuItem("Quit", representedObject: app.bundleID, action: #selector(menuQuitApp(_:))))
-            menu.addItem(menuItem("Force Quit", representedObject: app.bundleID, action: #selector(menuForceQuitApp(_:))))
+            menu.addItem(menuItem(L10n.text("Hide"), representedObject: app.bundleID, action: #selector(menuHideApp(_:))))
+            menu.addItem(menuItem(L10n.text("Quit"), representedObject: app.bundleID, action: #selector(menuQuitApp(_:))))
+            menu.addItem(menuItem(L10n.text("Force Quit"), representedObject: app.bundleID, action: #selector(menuForceQuitApp(_:))))
         }
 
         return menu

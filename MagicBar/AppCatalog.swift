@@ -65,9 +65,9 @@ enum AppCatalog {
 
     static func chooseApplicationToPin(completion: @escaping (String?) -> Void) {
         let panel = NSOpenPanel()
-        panel.title = "Choose Application"
-        panel.message = "Choose an app from Applications to add to this bar."
-        panel.prompt = "Add"
+        panel.title = L10n.text("Choose Application")
+        panel.message = L10n.text("Choose an app from Applications to add to this bar.")
+        panel.prompt = L10n.text("Add")
         panel.directoryURL = URL(fileURLWithPath: "/Applications", isDirectory: true)
         panel.canChooseFiles = true
         panel.canChooseDirectories = false

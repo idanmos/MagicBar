@@ -87,28 +87,28 @@ final class MagicBarWindow: NSPanel {
 
     private func barMenu() -> NSMenu {
         let menu = NSMenu(title: "MagicBar")
-        menu.addItem(menuItem("Snap to Bottom Left", action: #selector(snapBottomLeft)))
-        menu.addItem(menuItem("Snap to Bottom Center", action: #selector(snapBottomCenter)))
-        menu.addItem(menuItem("Snap to Bottom Right", action: #selector(snapBottomRight)))
-        menu.addItem(menuItem("Center All Bars", action: #selector(centerAllBars)))
+        menu.addItem(menuItem(L10n.text("Snap to Bottom Left"), action: #selector(snapBottomLeft)))
+        menu.addItem(menuItem(L10n.text("Snap to Bottom Center"), action: #selector(snapBottomCenter)))
+        menu.addItem(menuItem(L10n.text("Snap to Bottom Right"), action: #selector(snapBottomRight)))
+        menu.addItem(menuItem(L10n.text("Center All Bars"), action: #selector(centerAllBars)))
         menu.addItem(NSMenuItem.separator())
         for mode in MagicBarSizeMode.allCases {
-            let item = menuItem("Size: \(mode.displayName)", action: #selector(setSizeMode(_:)))
+            let item = menuItem(L10n.text("Size: %@", mode.displayName), action: #selector(setSizeMode(_:)))
             item.representedObject = mode.rawValue
             item.state = Settings.shared.sizeMode(for: displayKey) == mode ? .on : .off
             menu.addItem(item)
         }
         menu.addItem(NSMenuItem.separator())
-        menu.addItem(menuItem("Add App...", action: #selector(addAppFromApplications)))
+        menu.addItem(menuItem(L10n.text("Add App..."), action: #selector(addAppFromApplications)))
         menu.addItem(NSMenuItem.separator())
         menu.addItem(menuItem(
-            Settings.shared.isTouchBarVisible(for: displayKey) ? "Hide Touch Bar" : "Show Touch Bar",
+            Settings.shared.isTouchBarVisible(for: displayKey) ? L10n.text("Hide Touch Bar") : L10n.text("Show Touch Bar"),
             action: #selector(toggleCommandStrip)
         ))
-        menu.addItem(menuItem("Hide This Bar", action: #selector(hideThisBar)))
-        menu.addItem(menuItem("Show All Bars", action: #selector(showAllHiddenBars)))
+        menu.addItem(menuItem(L10n.text("Hide This Bar"), action: #selector(hideThisBar)))
+        menu.addItem(menuItem(L10n.text("Show All Bars"), action: #selector(showAllHiddenBars)))
         menu.addItem(NSMenuItem.separator())
-        menu.addItem(menuItem("Reset Layout", action: #selector(resetLayout)))
+        menu.addItem(menuItem(L10n.text("Reset Layout"), action: #selector(resetLayout)))
         return menu
     }
 

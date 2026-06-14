@@ -35,34 +35,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         let menu = NSMenu()
-        menu.addItem(NSMenuItem(title: "Preferences...", action: #selector(openPreferences), keyEquivalent: ","))
-        menu.addItem(NSMenuItem(title: "Refresh Bars", action: #selector(refreshBars), keyEquivalent: "r"))
-        menu.addItem(NSMenuItem(title: "Center All Bars", action: #selector(centerAllBars), keyEquivalent: "0"))
-        menu.addItem(NSMenuItem(title: "Show Hidden Bars", action: #selector(showHiddenBars), keyEquivalent: ""))
-        menu.addItem(NSMenuItem(title: "Reset Layout", action: #selector(resetLayout), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: L10n.text("Preferences..."), action: #selector(openPreferences), keyEquivalent: ","))
+        menu.addItem(NSMenuItem(title: L10n.text("Refresh Bars"), action: #selector(refreshBars), keyEquivalent: "r"))
+        menu.addItem(NSMenuItem(title: L10n.text("Center All Bars"), action: #selector(centerAllBars), keyEquivalent: "0"))
+        menu.addItem(NSMenuItem(title: L10n.text("Show Hidden Bars"), action: #selector(showHiddenBars), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: L10n.text("Reset Layout"), action: #selector(resetLayout), keyEquivalent: ""))
         if WindowManager.isAccessibilityTrusted {
-            let permissionItem = NSMenuItem(title: "Accessibility Permission Granted", action: nil, keyEquivalent: "")
+            let permissionItem = NSMenuItem(title: L10n.text("Accessibility Permission Granted"), action: nil, keyEquivalent: "")
             permissionItem.isEnabled = false
             menu.addItem(permissionItem)
         } else {
-            menu.addItem(NSMenuItem(title: "Request Accessibility Permission", action: #selector(requestAccessibilityPermission), keyEquivalent: ""))
+            menu.addItem(NSMenuItem(title: L10n.text("Request Accessibility Permission"), action: #selector(requestAccessibilityPermission), keyEquivalent: ""))
         }
         menu.addItem(NSMenuItem.separator())
         menu.addItem(NSMenuItem(
-            title: Settings.shared.showOnPrimaryScreen ? "Hide On Primary Display" : "Show On Primary Display",
+            title: Settings.shared.showOnPrimaryScreen ? L10n.text("Hide On Primary Display") : L10n.text("Show On Primary Display"),
             action: #selector(togglePrimaryDisplay),
             keyEquivalent: ""
         ))
         menu.addItem(NSMenuItem(
-            title: Settings.shared.showContextStrip ? "Hide Touch Bar" : "Show Touch Bar",
+            title: Settings.shared.showContextStrip ? L10n.text("Hide Touch Bar") : L10n.text("Show Touch Bar"),
             action: #selector(toggleCommandStrip),
             keyEquivalent: ""
         ))
         menu.addItem(NSMenuItem.separator())
-        menu.addItem(NSMenuItem(title: "Open Coding Workspace", action: #selector(openCodingWorkspace), keyEquivalent: "1"))
-        menu.addItem(NSMenuItem(title: "Open Meeting Workspace", action: #selector(openMeetingWorkspace), keyEquivalent: "2"))
+        menu.addItem(NSMenuItem(title: L10n.text("Open Coding Workspace"), action: #selector(openCodingWorkspace), keyEquivalent: "1"))
+        menu.addItem(NSMenuItem(title: L10n.text("Open Meeting Workspace"), action: #selector(openMeetingWorkspace), keyEquivalent: "2"))
         menu.addItem(NSMenuItem.separator())
-        menu.addItem(NSMenuItem(title: "Quit MagicBar", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        menu.addItem(NSMenuItem(title: L10n.text("Quit MagicBar"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
 
         item.menu = menu
         statusItem = item

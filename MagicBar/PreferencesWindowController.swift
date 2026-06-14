@@ -29,6 +29,10 @@ final class PreferencesWindowController: NSWindowController {
             }
         }
 
+        var displayName: String {
+            L10n.text(rawValue)
+        }
+
         var iconColor: NSColor {
             switch self {
             case .general: return .systemGray
@@ -42,15 +46,15 @@ final class PreferencesWindowController: NSWindowController {
         var subtitle: String {
             switch self {
             case .general:
-                return "Manage defaults and layout recovery."
+                return L10n.text("Manage defaults and layout recovery.")
             case .displays:
-                return "Configure each screen independently."
+                return L10n.text("Configure each screen independently.")
             case .touchBar:
-                return "Style and visibility for contextual controls."
+                return L10n.text("Style and visibility for contextual controls.")
             case .apps:
-                return "Choose pinned apps for each display."
+                return L10n.text("Choose pinned apps for each display.")
             case .permissions:
-                return "Accessibility and system control permissions."
+                return L10n.text("Accessibility and system control permissions.")
             }
         }
     }
@@ -74,21 +78,21 @@ final class PreferencesWindowController: NSWindowController {
 
     private var sidebarItems: [SidebarItem] {
         [
-            SidebarItem(title: "Wi-Fi", symbolName: "wifi", color: .systemBlue, pane: nil),
-            SidebarItem(title: "Bluetooth", symbolName: "dot.radiowaves.left.and.right", color: .systemBlue, pane: nil),
-            SidebarItem(title: "Network", symbolName: "network", color: .systemBlue, pane: nil),
-            SidebarItem(title: "Battery", symbolName: "battery.100", color: .systemGreen, pane: nil),
-            SidebarItem(title: Pane.general.rawValue, symbolName: Pane.general.symbolName, color: Pane.general.iconColor, pane: .general),
-            SidebarItem(title: "Accessibility", symbolName: "accessibility", color: .systemBlue, pane: .permissions),
-            SidebarItem(title: "Appearance", symbolName: "circle.lefthalf.filled", color: .black, pane: .touchBar),
-            SidebarItem(title: "Desktop & Dock", symbolName: "dock.rectangle", color: .darkGray, pane: .apps),
-            SidebarItem(title: Pane.displays.rawValue, symbolName: Pane.displays.symbolName, color: Pane.displays.iconColor, pane: .displays),
-            SidebarItem(title: "Menu Bar", symbolName: "menubar.rectangle", color: .systemGray, pane: nil),
-            SidebarItem(title: "Spotlight", symbolName: "magnifyingglass", color: .systemBlue, pane: nil),
-            SidebarItem(title: "Wallpaper", symbolName: "camera.macro", color: .systemCyan, pane: nil),
-            SidebarItem(title: "Notifications", symbolName: "bell.fill", color: .systemRed, pane: nil),
-            SidebarItem(title: "Sound", symbolName: "speaker.wave.2.fill", color: .systemPink, pane: nil),
-            SidebarItem(title: "Focus", symbolName: "moon.fill", color: .systemPurple, pane: nil)
+            SidebarItem(title: L10n.text("Wi-Fi"), symbolName: "wifi", color: .systemBlue, pane: nil),
+            SidebarItem(title: L10n.text("Bluetooth"), symbolName: "dot.radiowaves.left.and.right", color: .systemBlue, pane: nil),
+            SidebarItem(title: L10n.text("Network"), symbolName: "network", color: .systemBlue, pane: nil),
+            SidebarItem(title: L10n.text("Battery"), symbolName: "battery.100", color: .systemGreen, pane: nil),
+            SidebarItem(title: Pane.general.displayName, symbolName: Pane.general.symbolName, color: Pane.general.iconColor, pane: .general),
+            SidebarItem(title: L10n.text("Accessibility"), symbolName: "accessibility", color: .systemBlue, pane: .permissions),
+            SidebarItem(title: L10n.text("Appearance"), symbolName: "circle.lefthalf.filled", color: .black, pane: .touchBar),
+            SidebarItem(title: L10n.text("Desktop & Dock"), symbolName: "dock.rectangle", color: .darkGray, pane: .apps),
+            SidebarItem(title: Pane.displays.displayName, symbolName: Pane.displays.symbolName, color: Pane.displays.iconColor, pane: .displays),
+            SidebarItem(title: L10n.text("Menu Bar"), symbolName: "menubar.rectangle", color: .systemGray, pane: nil),
+            SidebarItem(title: L10n.text("Spotlight"), symbolName: "magnifyingglass", color: .systemBlue, pane: nil),
+            SidebarItem(title: L10n.text("Wallpaper"), symbolName: "camera.macro", color: .systemCyan, pane: nil),
+            SidebarItem(title: L10n.text("Notifications"), symbolName: "bell.fill", color: .systemRed, pane: nil),
+            SidebarItem(title: L10n.text("Sound"), symbolName: "speaker.wave.2.fill", color: .systemPink, pane: nil),
+            SidebarItem(title: L10n.text("Focus"), symbolName: "moon.fill", color: .systemPurple, pane: nil)
         ]
     }
 
@@ -154,7 +158,7 @@ final class PreferencesWindowController: NSWindowController {
         sidebar.translatesAutoresizingMaskIntoConstraints = false
 
         let search = NSSearchField()
-        search.placeholderString = "Search"
+        search.placeholderString = L10n.text("Search")
         search.font = .systemFont(ofSize: 16)
         search.translatesAutoresizingMaskIntoConstraints = false
 
@@ -206,7 +210,7 @@ final class PreferencesWindowController: NSWindowController {
         title.font = .systemFont(ofSize: 15, weight: .semibold)
         title.textColor = .labelColor
 
-        let subtitle = NSTextField(labelWithString: "MagicBar Account")
+        let subtitle = NSTextField(labelWithString: L10n.text("MagicBar Account"))
         subtitle.font = .systemFont(ofSize: 12, weight: .medium)
         subtitle.textColor = Colors.secondaryText
 
@@ -381,22 +385,22 @@ final class PreferencesWindowController: NSWindowController {
         switch selectedPane {
         case .general:
             root.addArrangedSubview(group([
-                checkboxRow(title: "Show MagicBar on primary display", isOn: Settings.shared.showOnPrimaryScreen, action: #selector(togglePrimaryDisplay(_:))),
-                pickerRow(title: "Default size", labels: MagicBarSizeMode.allCases.map(\.displayName), selected: MagicBarSizeMode.allCases.firstIndex(of: Settings.shared.sizeMode) ?? 0, action: #selector(defaultSizeModeChanged(_:))),
-                actionRow(title: "Reset all layout settings", buttonTitle: "Reset Layout", action: #selector(resetLayout))
+                checkboxRow(title: L10n.text("Show MagicBar on primary display"), isOn: Settings.shared.showOnPrimaryScreen, action: #selector(togglePrimaryDisplay(_:))),
+                pickerRow(title: L10n.text("Default size"), labels: MagicBarSizeMode.allCases.map(\.displayName), selected: MagicBarSizeMode.allCases.firstIndex(of: Settings.shared.sizeMode) ?? 0, action: #selector(defaultSizeModeChanged(_:))),
+                actionRow(title: L10n.text("Reset all layout settings"), buttonTitle: L10n.text("Reset Layout"), action: #selector(resetLayout))
             ]))
         case .displays:
-            root.addArrangedSubview(description("Each display can use its own position, size, Touch Bar visibility, and hidden state."))
+            root.addArrangedSubview(description(L10n.text("Each display can use its own position, size, Touch Bar visibility, and hidden state.")))
             for (index, screen) in NSScreen.screens.enumerated() {
                 root.addArrangedSubview(displayGroup(for: screen, displayIndex: index + 1))
             }
         case .touchBar:
             root.addArrangedSubview(group([
-                checkboxRow(title: "Show Touch Bar by default", isOn: Settings.shared.showContextStrip, action: #selector(toggleDefaultTouchBar(_:))),
-                pickerRow(title: "Touch Bar style", labels: TouchBarTheme.allCases.map(\.displayName), selected: TouchBarTheme.allCases.firstIndex(of: Settings.shared.touchBarTheme) ?? 0, action: #selector(touchBarThemeChanged(_:)))
+                checkboxRow(title: L10n.text("Show Touch Bar by default"), isOn: Settings.shared.showContextStrip, action: #selector(toggleDefaultTouchBar(_:))),
+                pickerRow(title: L10n.text("Touch Bar style"), labels: TouchBarTheme.allCases.map(\.displayName), selected: TouchBarTheme.allCases.firstIndex(of: Settings.shared.touchBarTheme) ?? 0, action: #selector(touchBarThemeChanged(_:)))
             ]))
         case .apps:
-            root.addArrangedSubview(description("Each display has its own app list and order. Pick a bar, then add, remove, or reorder only that bar."))
+            root.addArrangedSubview(description(L10n.text("Each display has its own app list and order. Pick a bar, then add, remove, or reorder only that bar.")))
             root.addArrangedSubview(group([
                 appsDisplayPicker(),
                 pinnedControls(),
@@ -422,7 +426,7 @@ final class PreferencesWindowController: NSWindowController {
 
         let icon = iconBadge(symbolName: pane.symbolName, color: pane.iconColor, size: 72, symbolPointSize: 42)
 
-        let title = NSTextField(labelWithString: pane.rawValue)
+        let title = NSTextField(labelWithString: pane.displayName)
         title.font = .systemFont(ofSize: 29, weight: .bold)
         title.textColor = .labelColor
 
@@ -462,12 +466,12 @@ final class PreferencesWindowController: NSWindowController {
 
     private func displayGroup(for screen: NSScreen, displayIndex: Int) -> NSView {
         let displayKey = MagicBarWindow.displayKey(for: screen, displayIndex: displayIndex)
-        let show = checkboxRow(title: "Show this bar", isOn: !Settings.shared.isDisplayHidden(displayKey), action: #selector(displayShowChanged(_:)), identifier: displayKey)
-        let touch = checkboxRow(title: "Show Touch Bar", isOn: Settings.shared.isTouchBarVisible(for: displayKey), action: #selector(displayTouchBarChanged(_:)), identifier: displayKey)
-        let position = pickerRow(title: "Position", labels: ["Left", "Center", "Right"], selected: segment(for: Settings.shared.horizontalPosition(for: displayKey)), action: #selector(displayPositionChanged(_:)), identifier: displayKey)
-        let size = pickerRow(title: "Size", labels: MagicBarSizeMode.allCases.map(\.displayName), selected: MagicBarSizeMode.allCases.firstIndex(of: Settings.shared.sizeMode(for: displayKey)) ?? 0, action: #selector(displaySizeChanged(_:)), identifier: displayKey)
-        let reset = actionRow(title: displayName(for: screen, displayIndex: displayIndex), buttonTitle: "Reset", action: #selector(resetDisplay(_:)), identifier: displayKey)
-        let identity = statusRow(title: "Saved identity", value: shortDisplayKey(displayKey))
+        let show = checkboxRow(title: L10n.text("Show this bar"), isOn: !Settings.shared.isDisplayHidden(displayKey), action: #selector(displayShowChanged(_:)), identifier: displayKey)
+        let touch = checkboxRow(title: L10n.text("Show Touch Bar"), isOn: Settings.shared.isTouchBarVisible(for: displayKey), action: #selector(displayTouchBarChanged(_:)), identifier: displayKey)
+        let position = pickerRow(title: L10n.text("Position"), labels: [L10n.text("Left"), L10n.text("Center"), L10n.text("Right")], selected: segment(for: Settings.shared.horizontalPosition(for: displayKey)), action: #selector(displayPositionChanged(_:)), identifier: displayKey)
+        let size = pickerRow(title: L10n.text("Size"), labels: MagicBarSizeMode.allCases.map(\.displayName), selected: MagicBarSizeMode.allCases.firstIndex(of: Settings.shared.sizeMode(for: displayKey)) ?? 0, action: #selector(displaySizeChanged(_:)), identifier: displayKey)
+        let reset = actionRow(title: displayName(for: screen, displayIndex: displayIndex), buttonTitle: L10n.text("Reset"), action: #selector(resetDisplay(_:)), identifier: displayKey)
+        let identity = statusRow(title: L10n.text("Saved identity"), value: shortDisplayKey(displayKey))
         return group([reset, identity, show, touch, position, size])
     }
 
@@ -499,12 +503,12 @@ final class PreferencesWindowController: NSWindowController {
 
     private func accessibilityPermissionRow() -> NSView {
         if WindowManager.isAccessibilityTrusted {
-            return statusRow(title: "Accessibility Permission", value: "Granted")
+            return statusRow(title: L10n.text("Accessibility Permission"), value: L10n.text("Granted"))
         }
 
         return actionRow(
-            title: "Accessibility permission is required for window snapping and system key controls.",
-            buttonTitle: "Request Permission",
+            title: L10n.text("Accessibility permission is required for window snapping and system key controls."),
+            buttonTitle: L10n.text("Request Permission"),
             action: #selector(requestAccessibilityPermission)
         )
     }
@@ -531,7 +535,7 @@ final class PreferencesWindowController: NSWindowController {
     private func appsDisplayPicker() -> NSView {
         refreshAppsDisplayPopup()
         appsDisplayPopup.widthAnchor.constraint(equalToConstant: 260).isActive = true
-        return row(title: "Configure bar", trailing: appsDisplayPopup)
+        return row(title: L10n.text("Configure bar"), trailing: appsDisplayPopup)
     }
 
     private func pinnedControls() -> NSView {
@@ -543,16 +547,16 @@ final class PreferencesWindowController: NSWindowController {
         stack.spacing = 10
         stack.edgeInsets = NSEdgeInsets(top: 10, left: 0, bottom: 10, right: 0)
 
-        let picker = row(title: "Selected app on this bar", trailing: pinnedPopup)
+        let picker = row(title: L10n.text("Selected app on this bar"), trailing: pinnedPopup)
         pinnedPopup.widthAnchor.constraint(equalToConstant: 260).isActive = true
 
         stack.addArrangedSubview(picker)
         stack.addArrangedSubview(buttonRow([
-            button("Move Left", action: #selector(movePinnedLeft)),
-            button("Move Right", action: #selector(movePinnedRight)),
-            button("Remove", action: #selector(removeSelectedPinnedApp)),
-            button("Add App...", action: #selector(addAppFromApplications)),
-            button("Reset This Bar", action: #selector(resetPinnedApps))
+            button(L10n.text("Move Left"), action: #selector(movePinnedLeft)),
+            button(L10n.text("Move Right"), action: #selector(movePinnedRight)),
+            button(L10n.text("Remove"), action: #selector(removeSelectedPinnedApp)),
+            button(L10n.text("Add App..."), action: #selector(addAppFromApplications)),
+            button(L10n.text("Reset This Bar"), action: #selector(resetPinnedApps))
         ]))
         return stack
     }
@@ -572,9 +576,9 @@ final class PreferencesWindowController: NSWindowController {
         stack.alignment = .leading
         stack.spacing = 8
         stack.edgeInsets = NSEdgeInsets(top: 10, left: 0, bottom: 10, right: 0)
-        stack.addArrangedSubview(description("Advanced bundle identifiers for this display only"))
+        stack.addArrangedSubview(description(L10n.text("Advanced bundle identifiers for this display only")))
         stack.addArrangedSubview(pinnedField)
-        stack.addArrangedSubview(button("Save Bundle Identifiers", action: #selector(savePinnedApps)))
+        stack.addArrangedSubview(button(L10n.text("Save Bundle Identifiers"), action: #selector(savePinnedApps)))
 
         pinnedField.widthAnchor.constraint(equalToConstant: 540).isActive = true
         pinnedField.heightAnchor.constraint(equalToConstant: 96).isActive = true
@@ -796,7 +800,7 @@ final class PreferencesWindowController: NSWindowController {
 
     private func displayName(for screen: NSScreen, displayIndex: Int) -> String {
         let size = screen.frame.size
-        let role = screen == NSScreen.screens.first ? "Primary" : "Display \(displayIndex)"
+        let role = screen == NSScreen.screens.first ? L10n.text("Primary") : L10n.text("Display %d", displayIndex)
         return "\(role) - \(Int(size.width)) x \(Int(size.height))"
     }
 

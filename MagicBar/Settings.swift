@@ -16,13 +16,13 @@ enum MagicBarSizeMode: String, CaseIterable {
     var displayName: String {
         switch self {
         case .proportional:
-            return "Automatic"
+            return L10n.text("Automatic")
         case .small:
-            return "Small"
+            return L10n.text("Small")
         case .medium:
-            return "Medium"
+            return L10n.text("Medium")
         case .large:
-            return "Large"
+            return L10n.text("Large")
         }
     }
 }
@@ -34,9 +34,9 @@ enum TouchBarTheme: String, CaseIterable {
     var displayName: String {
         switch self {
         case .classic:
-            return "Classic"
+            return L10n.text("Classic")
         case .glass:
-            return "Glass"
+            return L10n.text("Glass")
         }
     }
 }
@@ -470,7 +470,7 @@ final class Settings {
 
     private func displayName(for screen: NSScreen, displayIndex: Int) -> String {
         let size = screen.frame.size
-        let role = screen == NSScreen.screens.first ? "Primary" : "Display \(displayIndex)"
+        let role = screen == NSScreen.screens.first ? L10n.text("Primary") : L10n.text("Display %d", displayIndex)
         return "\(role) - \(Int(size.width)) x \(Int(size.height))"
     }
 
