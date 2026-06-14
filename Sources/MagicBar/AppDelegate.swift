@@ -28,6 +28,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let menu = NSMenu()
         menu.addItem(NSMenuItem(title: "Preferences...", action: #selector(openPreferences), keyEquivalent: ","))
         menu.addItem(NSMenuItem(title: "Refresh Bars", action: #selector(refreshBars), keyEquivalent: "r"))
+        menu.addItem(NSMenuItem(title: "Request Accessibility Permission", action: #selector(requestAccessibilityPermission), keyEquivalent: ""))
         menu.addItem(NSMenuItem.separator())
         menu.addItem(NSMenuItem(
             title: Settings.shared.showOnPrimaryScreen ? "Hide On Primary Display" : "Show On Primary Display",
@@ -64,6 +65,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func refreshBars() {
         overlayController?.rebuild()
+    }
+
+    @objc private func requestAccessibilityPermission() {
+        WindowManager.requestAccessibilityPermission()
     }
 
     @objc private func togglePrimaryDisplay() {

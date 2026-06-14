@@ -51,6 +51,7 @@ final class PreferencesWindowController: NSWindowController {
             isOn: Settings.shared.compactMode,
             action: #selector(toggleCompactMode(_:))
         ))
+        root.addArrangedSubview(button(accessibilityTitle(), action: #selector(requestAccessibilityPermission)))
 
         root.addArrangedSubview(title("Pinned Apps"))
         root.addArrangedSubview(description("Bundle identifiers, one per line. Right-click apps in MagicBar to pin or unpin them."))
@@ -131,5 +132,15 @@ final class PreferencesWindowController: NSWindowController {
         UserDefaults.standard.removeObject(forKey: "pinnedApps")
         pinnedField.stringValue = Settings.shared.pinnedAppBundleIDs.joined(separator: "\n")
         onChange()
+    }
+
+    @objc private func requestAccessibilityPermission() {
+        WindowManager.requestAccessibilityPermission()
+    }
+
+    private func accessibilityTitle() -> String {
+        WindowManager.isAccessibilityTrusted
+            ? "Accessibility Permission Granted"
+            : "Request Accessibility Permission"
     }
 }

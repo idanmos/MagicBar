@@ -1,6 +1,6 @@
 # MagicBar
 
-MagicBar is a lightweight macOS utility that adds a Dock-like bottom bar to non-primary displays. It also includes a compact Touch Bar-style control strip for media, brightness, and volume keys.
+MagicBar is a lightweight macOS utility for multi-monitor MacBook setups. It adds a Dock-like bottom bar to non-primary displays and pairs it with a Touch Bar-inspired command strip that changes with your current context.
 
 ## Run
 
@@ -8,16 +8,40 @@ MagicBar is a lightweight macOS utility that adds a Dock-like bottom bar to non-
 swift run MagicBar
 ```
 
-The app appears only in the macOS menu bar. Use the `MagicBar` menu item to refresh overlays, toggle whether the bar also appears on the primary display, or quit.
+The app appears only in the macOS menu bar. Use the `MagicBar` menu item to refresh overlays, open preferences, toggle whether the bar also appears on the primary display, request Accessibility permission, open workspace presets, or quit.
+
+## Build App Bundle
+
+```sh
+Scripts/package_app.sh
+open dist/MagicBar.app
+```
 
 ## Current behavior
 
 - Shows one floating bottom bar on every non-primary screen.
-- Lists currently running regular apps and activates them when clicked.
+- Optionally shows a bar on the primary display.
+- Lists pinned apps first, then currently running regular apps.
+- Launches pinned apps or activates running apps when clicked.
+- Supports right-click app actions: open, pin, unpin, hide, quit, and force quit.
 - Updates when apps launch, quit, activate, hide, or unhide.
 - Rebuilds bars when monitor layout changes.
-- Sends system media, brightness, and volume key events from the control strip.
+- Provides a contextual command strip inspired by Touch Bar UI patterns.
+- Includes General, Coding, Meeting, Finder, and Browser command presets.
+- Includes workspace launchers for Coding and Meeting setups.
+- Includes Accessibility-backed window snapping commands: left, right, and maximize.
+- Includes a preferences window for display behavior, compact mode, command strip visibility, and pinned app bundle IDs.
 
 ## Notes
 
-macOS may require Accessibility/Input Monitoring permission before synthetic system keys work reliably. App activation uses the public `NSRunningApplication` API.
+macOS may require Accessibility/Input Monitoring permission before synthetic system keys and window snapping work reliably. App activation uses the public `NSRunningApplication` API. Window snapping uses macOS Accessibility APIs and will prompt for permission.
+
+## Product Direction
+
+MagicBar is not intended to be a full macOS Dock replacement. The goal is a smart per-monitor command surface:
+
+- Dock-like app switching everywhere you work.
+- Touch Bar-style contextual controls without relying on Touch Bar hardware.
+- Different command sets for coding, meetings, browsing, Finder, and general system work.
+- Display profiles for MacBook-only, one-monitor, and two-monitor setups.
+- Workspace presets that eventually restore full app/window layouts.

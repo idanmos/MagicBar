@@ -50,19 +50,21 @@ enum CommandStrip {
 
     private static func generalCommands() -> [MagicCommand] {
         [
+            command("Left", "Snap active window left") { WindowManager.snap(.left) },
+            command("Right", "Snap active window right") { WindowManager.snap(.right) },
+            command("Max", "Maximize active window") { WindowManager.snap(.maximize) },
             media("Vol -", "Volume Down", .soundDown),
             media("Vol +", "Volume Up", .soundUp),
-            media("Dim", "Brightness Down", .brightnessDown),
-            media("Bright", "Brightness Up", .brightnessUp),
             media("Play", "Play / Pause", .play),
             command("Focus", "Open Focus settings") { openURL("x-apple.systempreferences:com.apple.Focus-Settings.extension") },
-            command("Lock", "Lock the screen") { NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Library/CoreServices/ScreenSaverEngine.app")) },
-            command("Shot", "Open Screenshot") { launchBundleID("com.apple.screenshot.launcher") }
+            command("Shot", "Open Screenshot") { NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Utilities/Screenshot.app")) }
         ]
     }
 
     private static func codingCommands() -> [MagicCommand] {
         [
+            command("Left", "Snap active window left") { WindowManager.snap(.left) },
+            command("Right", "Snap active window right") { WindowManager.snap(.right) },
             command("Run", "Send Command-R") { KeySender.send(keys: "r", modifiers: .maskCommand) },
             command("Stop", "Send Command-.") { KeySender.send(keys: ".", modifiers: .maskCommand) },
             command("Test", "Send Command-U") { KeySender.send(keys: "u", modifiers: .maskCommand) },
@@ -74,6 +76,8 @@ enum CommandStrip {
 
     private static func meetingCommands() -> [MagicCommand] {
         [
+            command("Left", "Snap active window left") { WindowManager.snap(.left) },
+            command("Right", "Snap active window right") { WindowManager.snap(.right) },
             command("Mute", "Send Command-Shift-A") { KeySender.send(keys: "a", modifiers: [.maskCommand, .maskShift]) },
             command("Camera", "Send Command-Shift-V") { KeySender.send(keys: "v", modifiers: [.maskCommand, .maskShift]) },
             command("Share", "Send Command-Shift-S") { KeySender.send(keys: "s", modifiers: [.maskCommand, .maskShift]) },
@@ -85,6 +89,8 @@ enum CommandStrip {
 
     private static func finderCommands() -> [MagicCommand] {
         [
+            command("Left", "Snap active window left") { WindowManager.snap(.left) },
+            command("Right", "Snap active window right") { WindowManager.snap(.right) },
             command("Folder", "New Folder") { KeySender.send(keys: "n", modifiers: [.maskCommand, .maskShift]) },
             command("Path", "Copy Pathname") { KeySender.send(keys: "c", modifiers: [.maskCommand, .maskAlternate]) },
             command("Hidden", "Show Hidden Files") { KeySender.send(keys: ".", modifiers: [.maskCommand, .maskShift]) },
@@ -95,6 +101,8 @@ enum CommandStrip {
 
     private static func browserCommands() -> [MagicCommand] {
         [
+            command("Left", "Snap active window left") { WindowManager.snap(.left) },
+            command("Right", "Snap active window right") { WindowManager.snap(.right) },
             command("Back", "Go Back") { KeySender.sendVirtualKey(0x7B) },
             command("Forward", "Go Forward") { KeySender.sendVirtualKey(0x7C) },
             command("Reload", "Reload Page") { KeySender.send(keys: "r", modifiers: .maskCommand) },
