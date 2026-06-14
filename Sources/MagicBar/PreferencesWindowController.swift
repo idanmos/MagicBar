@@ -28,7 +28,7 @@ final class PreferencesWindowController: NSWindowController {
             case .touchBar:
                 return "Style and visibility for contextual controls."
             case .apps:
-                return "Choose and reorder pinned apps."
+                return "Choose pinned apps for each display."
             case .permissions:
                 return "Accessibility and system control permissions."
             }
@@ -38,9 +38,11 @@ final class PreferencesWindowController: NSWindowController {
     private let onChange: () -> Void
     private let pinnedField = NSTextField()
     private let pinnedPopup = NSPopUpButton()
+    private let appsDisplayPopup = NSPopUpButton()
     private let contentContainer = NSView()
     private let sidebarStack = NSStackView()
     private var selectedPane: Pane = .general
+    private var selectedAppsDisplayKey: String?
     private var sidebarButtons: [Pane: NSButton] = [:]
 
     init(onChange: @escaping () -> Void) {
@@ -48,14 +50,14 @@ final class PreferencesWindowController: NSWindowController {
 
         let viewController = NSViewController()
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 820, height: 620),
+            contentRect: NSRect(x: 0, y: 0, width: 880, height: 680),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,
             defer: false
         )
         window.title = "MagicBar"
         window.center()
-        window.contentMinSize = NSSize(width: 760, height: 520)
+        window.contentMinSize = NSSize(width: 820, height: 560)
         window.contentViewController = viewController
 
         super.init(window: window)
@@ -82,7 +84,7 @@ final class PreferencesWindowController: NSWindowController {
             sidebar.leadingAnchor.constraint(equalTo: root.leadingAnchor),
             sidebar.topAnchor.constraint(equalTo: root.topAnchor),
             sidebar.bottomAnchor.constraint(equalTo: root.bottomAnchor),
-            sidebar.widthAnchor.constraint(equalToConstant: 220),
+            sidebar.widthAnchor.constraint(equalToConstant: 228),
 
             content.leadingAnchor.constraint(equalTo: sidebar.trailingAnchor),
             content.trailingAnchor.constraint(equalTo: root.trailingAnchor),
@@ -204,7 +206,9 @@ final class PreferencesWindowController: NSWindowController {
                 pickerRow(title: "Touch Bar style", labels: TouchBarTheme.allCases.map(\.displayName), selected: TouchBarTheme.allCases.firstIndex(of: Settings.shared.touchBarTheme) ?? 0, action: #selector(touchBarThemeChanged(_:)))
             ]))
         case .apps:
+            root.addArrangedSubview(description("Each display has its own app list and order. Pick a bar, then add, remove, or reorder only that bar."))
             root.addArrangedSubview(group([
+                appsDisplayPicker(),
                 pinnedControls(),
                 pinnedEditor()
             ]))
@@ -237,7 +241,7 @@ final class PreferencesWindowController: NSWindowController {
         stack.addArrangedSubview(icon)
         stack.addArrangedSubview(title)
         stack.addArrangedSubview(subtitle)
-        stack.widthAnchor.constraint(equalToConstant: 520).isActive = true
+        stack.widthAnchor.constraint(equalToConstant: 560).isActive = true
         return stack
     }
 
@@ -259,7 +263,7 @@ final class PreferencesWindowController: NSWindowController {
             }
         }
 
-        stack.widthAnchor.constraint(equalToConstant: 520).isActive = true
+        stack.widthAnchor.constraint(equalToConstant: 560).isActive = true
         return stack
     }
 
@@ -325,8 +329,14 @@ final class PreferencesWindowController: NSWindowController {
         view.addArrangedSubview(label)
         view.addArrangedSubview(spacer())
         view.addArrangedSubview(trailing)
-        view.widthAnchor.constraint(equalToConstant: 500).isActive = true
+        view.widthAnchor.constraint(equalToConstant: 540).isActive = true
         return view
+    }
+
+    private func appsDisplayPicker() -> NSView {
+        refreshAppsDisplayPopup()
+        appsDisplayPopup.widthAnchor.constraint(equalToConstant: 260).isActive = true
+        return row(title: "Configure bar", trailing: appsDisplayPopup)
     }
 
     private func pinnedControls() -> NSView {
@@ -338,8 +348,8 @@ final class PreferencesWindowController: NSWindowController {
         stack.spacing = 10
         stack.edgeInsets = NSEdgeInsets(top: 10, left: 0, bottom: 10, right: 0)
 
-        let picker = row(title: "Selected app", trailing: pinnedPopup)
-        pinnedPopup.widthAnchor.constraint(equalToConstant: 230).isActive = true
+        let picker = row(title: "Selected app on this bar", trailing: pinnedPopup)
+        pinnedPopup.widthAnchor.constraint(equalToConstant: 260).isActive = true
 
         stack.addArrangedSubview(picker)
         stack.addArrangedSubview(buttonRow([
@@ -347,13 +357,14 @@ final class PreferencesWindowController: NSWindowController {
             button("Move Right", action: #selector(movePinnedRight)),
             button("Remove", action: #selector(removeSelectedPinnedApp)),
             button("Add App...", action: #selector(addAppFromApplications)),
-            button("Reset Defaults", action: #selector(resetPinnedApps))
+            button("Reset This Bar", action: #selector(resetPinnedApps))
         ]))
         return stack
     }
 
     private func pinnedEditor() -> NSView {
-        pinnedField.stringValue = Settings.shared.pinnedAppBundleIDs.joined(separator: "\n")
+        let displayKey = currentAppsDisplayKey()
+        pinnedField.stringValue = Settings.shared.pinnedAppBundleIDs(for: displayKey).joined(separator: "\n")
         pinnedField.placeholderString = "com.apple.finder\ncom.apple.Safari"
         pinnedField.usesSingleLineMode = false
         pinnedField.lineBreakMode = .byWordWrapping
@@ -366,18 +377,42 @@ final class PreferencesWindowController: NSWindowController {
         stack.alignment = .leading
         stack.spacing = 8
         stack.edgeInsets = NSEdgeInsets(top: 10, left: 0, bottom: 10, right: 0)
-        stack.addArrangedSubview(description("Advanced bundle identifiers"))
+        stack.addArrangedSubview(description("Advanced bundle identifiers for this display only"))
         stack.addArrangedSubview(pinnedField)
         stack.addArrangedSubview(button("Save Bundle Identifiers", action: #selector(savePinnedApps)))
 
-        pinnedField.widthAnchor.constraint(equalToConstant: 500).isActive = true
+        pinnedField.widthAnchor.constraint(equalToConstant: 540).isActive = true
         pinnedField.heightAnchor.constraint(equalToConstant: 96).isActive = true
         return stack
     }
 
+    private func refreshAppsDisplayPopup() {
+        appsDisplayPopup.removeAllItems()
+        for (index, screen) in NSScreen.screens.enumerated() {
+            let displayIndex = index + 1
+            let displayKey = MagicBarWindow.displayKey(for: screen, displayIndex: displayIndex)
+            appsDisplayPopup.addItem(withTitle: displayName(for: screen, displayIndex: displayIndex))
+            appsDisplayPopup.lastItem?.representedObject = displayKey
+        }
+
+        if selectedAppsDisplayKey == nil || !NSScreen.screens.enumerated().contains(where: { index, screen in
+            MagicBarWindow.displayKey(for: screen, displayIndex: index + 1) == selectedAppsDisplayKey
+        }) {
+            selectedAppsDisplayKey = appsDisplayPopup.itemArray.first?.representedObject as? String
+        }
+
+        if let selectedAppsDisplayKey,
+           let index = appsDisplayPopup.itemArray.firstIndex(where: { $0.representedObject as? String == selectedAppsDisplayKey }) {
+            appsDisplayPopup.selectItem(at: index)
+        }
+
+        appsDisplayPopup.target = self
+        appsDisplayPopup.action = #selector(appsDisplayChanged(_:))
+    }
+
     private func refreshPinnedPopup() {
         pinnedPopup.removeAllItems()
-        for bundleID in Settings.shared.pinnedAppBundleIDs {
+        for bundleID in Settings.shared.pinnedAppBundleIDs(for: currentAppsDisplayKey()) {
             pinnedPopup.addItem(withTitle: appName(for: bundleID))
             pinnedPopup.lastItem?.representedObject = bundleID
         }
@@ -412,7 +447,7 @@ final class PreferencesWindowController: NSWindowController {
         let line = NSBox()
         line.boxType = .separator
         line.translatesAutoresizingMaskIntoConstraints = false
-        line.widthAnchor.constraint(equalToConstant: 500).isActive = true
+        line.widthAnchor.constraint(equalToConstant: 540).isActive = true
         return line
     }
 
@@ -456,6 +491,11 @@ final class PreferencesWindowController: NSWindowController {
         guard TouchBarTheme.allCases.indices.contains(sender.selectedSegment) else { return }
         Settings.shared.touchBarTheme = TouchBarTheme.allCases[sender.selectedSegment]
         onChange()
+        rebuildContent()
+    }
+
+    @objc private func appsDisplayChanged(_ sender: NSPopUpButton) {
+        selectedAppsDisplayKey = sender.selectedItem?.representedObject as? String
         rebuildContent()
     }
 
@@ -508,13 +548,13 @@ final class PreferencesWindowController: NSWindowController {
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
 
-        Settings.shared.pinnedAppBundleIDs = apps
+        Settings.shared.setPinnedAppBundleIDs(apps, for: currentAppsDisplayKey())
         onChange()
         rebuildContent()
     }
 
     @objc private func resetPinnedApps() {
-        Settings.shared.resetPinnedApps()
+        Settings.shared.resetPinnedApps(for: currentAppsDisplayKey())
         onChange()
         rebuildContent()
     }
@@ -522,7 +562,7 @@ final class PreferencesWindowController: NSWindowController {
     @objc private func addAppFromApplications() {
         AppCatalog.chooseApplicationToPin { [weak self] bundleID in
             guard let self, let bundleID else { return }
-            Settings.shared.pinApp(bundleID)
+            Settings.shared.pinApp(bundleID, for: self.currentAppsDisplayKey())
             self.onChange()
             self.rebuildContent()
         }
@@ -530,21 +570,21 @@ final class PreferencesWindowController: NSWindowController {
 
     @objc private func movePinnedLeft() {
         guard let bundleID = pinnedPopup.selectedItem?.representedObject as? String else { return }
-        Settings.shared.movePinnedApp(bundleID, by: -1)
+        Settings.shared.movePinnedApp(bundleID, by: -1, for: currentAppsDisplayKey())
         onChange()
         rebuildContent()
     }
 
     @objc private func movePinnedRight() {
         guard let bundleID = pinnedPopup.selectedItem?.representedObject as? String else { return }
-        Settings.shared.movePinnedApp(bundleID, by: 1)
+        Settings.shared.movePinnedApp(bundleID, by: 1, for: currentAppsDisplayKey())
         onChange()
         rebuildContent()
     }
 
     @objc private func removeSelectedPinnedApp() {
         guard let bundleID = pinnedPopup.selectedItem?.representedObject as? String else { return }
-        Settings.shared.unpinApp(bundleID)
+        Settings.shared.unpinApp(bundleID, for: currentAppsDisplayKey())
         onChange()
         rebuildContent()
     }
@@ -558,6 +598,20 @@ final class PreferencesWindowController: NSWindowController {
         let size = screen.frame.size
         let role = screen == NSScreen.screens.first ? "Primary" : "Display \(displayIndex)"
         return "\(role) - \(Int(size.width)) x \(Int(size.height))"
+    }
+
+    private func currentAppsDisplayKey() -> String {
+        if let selectedAppsDisplayKey {
+            return selectedAppsDisplayKey
+        }
+
+        guard let screen = NSScreen.screens.first else {
+            return "screen-default"
+        }
+
+        let displayKey = MagicBarWindow.displayKey(for: screen, displayIndex: 1)
+        selectedAppsDisplayKey = displayKey
+        return displayKey
     }
 
     private func appName(for bundleID: String) -> String {

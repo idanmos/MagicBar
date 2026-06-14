@@ -13,7 +13,7 @@ struct AppItem: Hashable {
 
 @MainActor
 enum AppCatalog {
-    static func visibleApps(limit: Int) -> [AppItem] {
+    static func visibleApps(limit: Int, displayKey: String) -> [AppItem] {
         let runningApps = NSWorkspace.shared.runningApplications
             .filter { $0.activationPolicy == .regular && !$0.isTerminated && $0.bundleIdentifier != nil }
 
@@ -23,7 +23,7 @@ enum AppCatalog {
         var items: [AppItem] = []
         var seen = Set<String>()
 
-        for bundleID in Settings.shared.pinnedAppBundleIDs {
+        for bundleID in Settings.shared.pinnedAppBundleIDs(for: displayKey) {
             guard seen.insert(bundleID).inserted else { continue }
             let running = runningByBundleID[bundleID]
             guard let item = item(bundleID: bundleID, running: running) else { continue }
@@ -66,7 +66,7 @@ enum AppCatalog {
     static func chooseApplicationToPin(completion: @escaping (String?) -> Void) {
         let panel = NSOpenPanel()
         panel.title = "Choose Application"
-        panel.message = "Choose an app from Applications to add to MagicBar."
+        panel.message = "Choose an app from Applications to add to this bar."
         panel.prompt = "Add"
         panel.directoryURL = URL(fileURLWithPath: "/Applications", isDirectory: true)
         panel.canChooseFiles = true

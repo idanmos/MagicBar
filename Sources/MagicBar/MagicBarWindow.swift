@@ -14,7 +14,7 @@ final class MagicBarWindow: NSPanel {
         let metrics = Settings.shared.metrics(for: visibleFrame, displayKey: displayKey, showsTouchBar: showsTouchBar)
         let width = showsTouchBar
             ? metrics.width
-            : Self.iconOnlyWidth(metrics: metrics, visibleFrame: visibleFrame)
+            : Self.iconOnlyWidth(metrics: metrics, visibleFrame: visibleFrame, displayKey: displayKey)
         let height = metrics.height
         let position = Settings.shared.horizontalPosition(for: displayKey)
         let x = Self.originX(for: position, screen: screen, width: width)
@@ -168,7 +168,7 @@ final class MagicBarWindow: NSPanel {
     @objc private func addAppFromApplications() {
         AppCatalog.chooseApplicationToPin { [weak self] bundleID in
             guard let self, let bundleID else { return }
-            Settings.shared.pinApp(bundleID)
+            Settings.shared.pinApp(bundleID, for: self.displayKey)
             self.onRequestRebuild()
         }
     }
@@ -190,8 +190,8 @@ final class MagicBarWindow: NSPanel {
         return min(max(unclampedX, visibleFrame.minX + inset), visibleFrame.maxX - width - inset)
     }
 
-    private static func iconOnlyWidth(metrics: MagicBarMetrics, visibleFrame: NSRect) -> CGFloat {
-        let iconCount = max(AppCatalog.visibleApps(limit: 22).count, 1)
+    private static func iconOnlyWidth(metrics: MagicBarMetrics, visibleFrame: NSRect, displayKey: String) -> CGFloat {
+        let iconCount = max(AppCatalog.visibleApps(limit: 22, displayKey: displayKey).count, 1)
         let contentWidth = CGFloat(iconCount) * metrics.appContainerSize.width
             + CGFloat(max(iconCount - 1, 0)) * metrics.appSpacing
         let horizontalPadding: CGFloat = 24

@@ -62,11 +62,11 @@ final class MagicBarView: NSVisualEffectView {
 
         guard !bundleIDs.isEmpty else { return false }
 
-        var pinned = Settings.shared.pinnedAppBundleIDs
+        var pinned = Settings.shared.pinnedAppBundleIDs(for: displayKey)
         for bundleID in bundleIDs where !pinned.contains(bundleID) {
             pinned.append(bundleID)
         }
-        Settings.shared.pinnedAppBundleIDs = pinned
+        Settings.shared.setPinnedAppBundleIDs(pinned, for: displayKey)
         onPinnedAppsChanged?()
         return true
     }
@@ -128,7 +128,7 @@ final class MagicBarView: NSVisualEffectView {
         appStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
 
         let limit = Settings.shared.isTouchBarVisible(for: displayKey) ? 14 : 22
-        for app in AppCatalog.visibleApps(limit: limit) {
+        for app in AppCatalog.visibleApps(limit: limit, displayKey: displayKey) {
             appStack.addArrangedSubview(appButton(for: app))
         }
     }
@@ -234,7 +234,7 @@ final class MagicBarView: NSVisualEffectView {
         let appBundleIDs = fileURLs.compactMap { AppCatalog.bundleIdentifier(forApplicationAt: $0) }
         if !appBundleIDs.isEmpty {
             for appBundleID in appBundleIDs {
-                Settings.shared.pinApp(appBundleID)
+                Settings.shared.pinApp(appBundleID, for: displayKey)
             }
             onPinnedAppsChanged?()
             return
@@ -244,7 +244,7 @@ final class MagicBarView: NSVisualEffectView {
     }
 
     private func movePinnedApp(_ draggedBundleID: String, before targetBundleID: String) {
-        Settings.shared.movePinnedApp(draggedBundleID, before: targetBundleID)
+        Settings.shared.movePinnedApp(draggedBundleID, before: targetBundleID, for: displayKey)
         onPinnedAppsChanged?()
     }
 
@@ -255,7 +255,7 @@ final class MagicBarView: NSVisualEffectView {
         menu.addItem(menuItem("Pin App", representedObject: app.bundleID, action: #selector(menuPinApp(_:))))
         menu.addItem(menuItem("Unpin App", representedObject: app.bundleID, action: #selector(menuUnpinApp(_:))))
 
-        if Settings.shared.isPinnedApp(app.bundleID) {
+        if Settings.shared.isPinnedApp(app.bundleID, for: displayKey) {
             menu.addItem(NSMenuItem.separator())
             menu.addItem(menuItem("Move Left", representedObject: app.bundleID, action: #selector(menuMovePinnedAppLeft(_:))))
             menu.addItem(menuItem("Move Right", representedObject: app.bundleID, action: #selector(menuMovePinnedAppRight(_:))))
@@ -290,25 +290,25 @@ final class MagicBarView: NSVisualEffectView {
 
     @objc private func menuPinApp(_ sender: NSMenuItem) {
         guard let bundleID = sender.representedObject as? String else { return }
-        Settings.shared.pinApp(bundleID)
+        Settings.shared.pinApp(bundleID, for: displayKey)
         onPinnedAppsChanged?()
     }
 
     @objc private func menuUnpinApp(_ sender: NSMenuItem) {
         guard let bundleID = sender.representedObject as? String else { return }
-        Settings.shared.unpinApp(bundleID)
+        Settings.shared.unpinApp(bundleID, for: displayKey)
         onPinnedAppsChanged?()
     }
 
     @objc private func menuMovePinnedAppLeft(_ sender: NSMenuItem) {
         guard let bundleID = sender.representedObject as? String else { return }
-        Settings.shared.movePinnedApp(bundleID, by: -1)
+        Settings.shared.movePinnedApp(bundleID, by: -1, for: displayKey)
         onPinnedAppsChanged?()
     }
 
     @objc private func menuMovePinnedAppRight(_ sender: NSMenuItem) {
         guard let bundleID = sender.representedObject as? String else { return }
-        Settings.shared.movePinnedApp(bundleID, by: 1)
+        Settings.shared.movePinnedApp(bundleID, by: 1, for: displayKey)
         onPinnedAppsChanged?()
     }
 

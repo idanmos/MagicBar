@@ -62,6 +62,7 @@ final class Settings {
     private let sizeModeKey = "sizeMode"
     private let touchBarThemeKey = "touchBarTheme"
     private let pinnedAppsKey = "pinnedApps"
+    private let displayPinnedAppsPrefix = "displayPinnedApps."
     private let displayPositionPrefix = "displayPosition."
     private let displaySizeModePrefix = "displaySizeMode."
     private let displayTouchBarPrefix = "displayTouchBar."
@@ -139,44 +140,63 @@ final class Settings {
         resetAllDisplayTouchBarVisibility()
     }
 
-    var pinnedAppBundleIDs: [String] {
-        get {
-            guard let values = defaults.stringArray(forKey: pinnedAppsKey), !values.isEmpty else {
-                return [
-                    "com.apple.finder",
-                    "com.apple.Safari",
-                    "com.apple.Terminal",
-                    "com.todesktop.230313mzl4w4u92",
-                    "com.tinyspeck.slackmacgap",
-                    "us.zoom.xos"
-                ]
-            }
-            return values
+    private var defaultPinnedAppBundleIDs: [String] {
+        guard let values = defaults.stringArray(forKey: pinnedAppsKey), !values.isEmpty else {
+            return [
+                "com.apple.finder",
+                "com.apple.Safari",
+                "com.apple.Terminal",
+                "com.todesktop.230313mzl4w4u92",
+                "com.tinyspeck.slackmacgap",
+                "us.zoom.xos"
+            ]
         }
-        set { persist(newValue, forKey: pinnedAppsKey) }
+        return values
+    }
+
+    var pinnedAppBundleIDs: [String] {
+        get { defaultPinnedAppBundleIDs }
+        set { persist(sanitizedBundleIDs(newValue), forKey: pinnedAppsKey) }
+    }
+
+    func pinnedAppBundleIDs(for displayKey: String) -> [String] {
+        guard let values = defaults.stringArray(forKey: displayPinnedAppsPrefix + displayKey), !values.isEmpty else {
+            return defaultPinnedAppBundleIDs
+        }
+
+        return values
+    }
+
+    func setPinnedAppBundleIDs(_ bundleIDs: [String], for displayKey: String) {
+        persist(sanitizedBundleIDs(bundleIDs), forKey: displayPinnedAppsPrefix + displayKey)
+    }
+
+    func resetPinnedApps(for displayKey: String) {
+        removeValue(forKey: displayPinnedAppsPrefix + displayKey)
     }
 
     func resetPinnedApps() {
         removeValue(forKey: pinnedAppsKey)
+        resetAllDisplayPinnedApps()
     }
 
-    func isPinnedApp(_ bundleID: String) -> Bool {
-        pinnedAppBundleIDs.contains(bundleID)
+    func isPinnedApp(_ bundleID: String, for displayKey: String) -> Bool {
+        pinnedAppBundleIDs(for: displayKey).contains(bundleID)
     }
 
-    func pinApp(_ bundleID: String) {
-        var pinned = pinnedAppBundleIDs
+    func pinApp(_ bundleID: String, for displayKey: String) {
+        var pinned = pinnedAppBundleIDs(for: displayKey)
         guard !pinned.contains(bundleID) else { return }
         pinned.append(bundleID)
-        pinnedAppBundleIDs = pinned
+        setPinnedAppBundleIDs(pinned, for: displayKey)
     }
 
-    func unpinApp(_ bundleID: String) {
-        pinnedAppBundleIDs = pinnedAppBundleIDs.filter { $0 != bundleID }
+    func unpinApp(_ bundleID: String, for displayKey: String) {
+        setPinnedAppBundleIDs(pinnedAppBundleIDs(for: displayKey).filter { $0 != bundleID }, for: displayKey)
     }
 
-    func movePinnedApp(_ bundleID: String, by offset: Int) {
-        var pinned = pinnedAppBundleIDs
+    func movePinnedApp(_ bundleID: String, by offset: Int, for displayKey: String) {
+        var pinned = pinnedAppBundleIDs(for: displayKey)
         guard let index = pinned.firstIndex(of: bundleID) else { return }
 
         let newIndex = min(max(index + offset, pinned.startIndex), pinned.index(before: pinned.endIndex))
@@ -184,25 +204,32 @@ final class Settings {
 
         let value = pinned.remove(at: index)
         pinned.insert(value, at: newIndex)
-        pinnedAppBundleIDs = pinned
+        setPinnedAppBundleIDs(pinned, for: displayKey)
     }
 
-    func movePinnedApp(_ bundleID: String, before targetBundleID: String) {
+    func movePinnedApp(_ bundleID: String, before targetBundleID: String, for displayKey: String) {
         guard bundleID != targetBundleID else { return }
 
-        var pinned = pinnedAppBundleIDs
+        var pinned = pinnedAppBundleIDs(for: displayKey)
         if let existingIndex = pinned.firstIndex(of: bundleID) {
             pinned.remove(at: existingIndex)
         }
 
         guard let targetIndex = pinned.firstIndex(of: targetBundleID) else {
             pinned.append(bundleID)
-            pinnedAppBundleIDs = pinned
+            setPinnedAppBundleIDs(pinned, for: displayKey)
             return
         }
 
         pinned.insert(bundleID, at: targetIndex)
-        pinnedAppBundleIDs = pinned
+        setPinnedAppBundleIDs(pinned, for: displayKey)
+    }
+
+    private func sanitizedBundleIDs(_ bundleIDs: [String]) -> [String] {
+        var seen = Set<String>()
+        return bundleIDs
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty && seen.insert($0).inserted }
     }
 
     func horizontalPosition(for displayKey: String) -> MagicBarHorizontalPosition {
@@ -263,6 +290,7 @@ final class Settings {
         resetHorizontalPosition(for: displayKey)
         resetSizeMode(for: displayKey)
         resetTouchBarVisibility(for: displayKey)
+        resetPinnedApps(for: displayKey)
         setDisplay(displayKey, hidden: false)
     }
 
@@ -280,6 +308,12 @@ final class Settings {
 
     func resetAllDisplayTouchBarVisibility() {
         for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(displayTouchBarPrefix) {
+            removeValue(forKey: key)
+        }
+    }
+
+    func resetAllDisplayPinnedApps() {
+        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(displayPinnedAppsPrefix) {
             removeValue(forKey: key)
         }
     }
