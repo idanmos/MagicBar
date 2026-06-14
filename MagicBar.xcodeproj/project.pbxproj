@@ -1,0 +1,381 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		010000000000000000000101 /* AppCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000001 /* AppCatalog.swift */; };
+		010000000000000000000102 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000002 /* AppDelegate.swift */; };
+		010000000000000000000103 /* CommandStrip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000003 /* CommandStrip.swift */; };
+		010000000000000000000104 /* DisplayIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000004 /* DisplayIdentity.swift */; };
+		010000000000000000000105 /* DisplayProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000005 /* DisplayProfile.swift */; };
+		010000000000000000000106 /* InputSenders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000006 /* InputSenders.swift */; };
+		010000000000000000000107 /* MagicBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000007 /* MagicBarView.swift */; };
+		010000000000000000000108 /* MagicBarWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000008 /* MagicBarWindow.swift */; };
+		010000000000000000000109 /* OverlayController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000009 /* OverlayController.swift */; };
+		01000000000000000000010A /* PreferencesWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01000000000000000000000A /* PreferencesWindowController.swift */; };
+		01000000000000000000010B /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01000000000000000000000B /* Settings.swift */; };
+		01000000000000000000010C /* WindowManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01000000000000000000000C /* WindowManager.swift */; };
+		01000000000000000000010D /* WorkspaceLauncher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01000000000000000000000D /* WorkspaceLauncher.swift */; };
+		01000000000000000000010E /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01000000000000000000000E /* main.swift */; };
+		01000000000000000000010F /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 01000000000000000000000F /* AppIcon.icns */; };
+		010000000000000000000110 /* MagicBarIcon.png in Resources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000010 /* MagicBarIcon.png */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		010000000000000000000001 /* AppCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCatalog.swift; sourceTree = "<group>"; };
+		010000000000000000000002 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		010000000000000000000003 /* CommandStrip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandStrip.swift; sourceTree = "<group>"; };
+		010000000000000000000004 /* DisplayIdentity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayIdentity.swift; sourceTree = "<group>"; };
+		010000000000000000000005 /* DisplayProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayProfile.swift; sourceTree = "<group>"; };
+		010000000000000000000006 /* InputSenders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputSenders.swift; sourceTree = "<group>"; };
+		010000000000000000000007 /* MagicBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MagicBarView.swift; sourceTree = "<group>"; };
+		010000000000000000000008 /* MagicBarWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MagicBarWindow.swift; sourceTree = "<group>"; };
+		010000000000000000000009 /* OverlayController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayController.swift; sourceTree = "<group>"; };
+		01000000000000000000000A /* PreferencesWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesWindowController.swift; sourceTree = "<group>"; };
+		01000000000000000000000B /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
+		01000000000000000000000C /* WindowManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowManager.swift; sourceTree = "<group>"; };
+		01000000000000000000000D /* WorkspaceLauncher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceLauncher.swift; sourceTree = "<group>"; };
+		01000000000000000000000E /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		01000000000000000000000F /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
+		010000000000000000000010 /* MagicBarIcon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = MagicBarIcon.png; sourceTree = "<group>"; };
+		010000000000000000000011 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		010000000000000000000012 /* MagicBar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MagicBar.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		010000000000000000000201 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		010000000000000000000301 = {
+			isa = PBXGroup;
+			children = (
+				010000000000000000000302 /* MagicBar */,
+				010000000000000000000304 /* Resources */,
+				010000000000000000000305 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		010000000000000000000302 /* MagicBar */ = {
+			isa = PBXGroup;
+			children = (
+				010000000000000000000011 /* Info.plist */,
+				010000000000000000000001 /* AppCatalog.swift */,
+				010000000000000000000002 /* AppDelegate.swift */,
+				010000000000000000000003 /* CommandStrip.swift */,
+				010000000000000000000004 /* DisplayIdentity.swift */,
+				010000000000000000000005 /* DisplayProfile.swift */,
+				010000000000000000000006 /* InputSenders.swift */,
+				010000000000000000000007 /* MagicBarView.swift */,
+				010000000000000000000008 /* MagicBarWindow.swift */,
+				010000000000000000000009 /* OverlayController.swift */,
+				01000000000000000000000A /* PreferencesWindowController.swift */,
+				01000000000000000000000B /* Settings.swift */,
+				01000000000000000000000C /* WindowManager.swift */,
+				01000000000000000000000D /* WorkspaceLauncher.swift */,
+				01000000000000000000000E /* main.swift */,
+			);
+			path = MagicBar;
+			sourceTree = "<group>";
+		};
+		010000000000000000000304 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				01000000000000000000000F /* AppIcon.icns */,
+				010000000000000000000010 /* MagicBarIcon.png */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		010000000000000000000305 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				010000000000000000000012 /* MagicBar.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		010000000000000000000401 /* MagicBar */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 010000000000000000000701 /* Build configuration list for PBXNativeTarget "MagicBar" */;
+			buildPhases = (
+				010000000000000000000501 /* Sources */,
+				010000000000000000000201 /* Frameworks */,
+				010000000000000000000502 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MagicBar;
+			productName = MagicBar;
+			productReference = 010000000000000000000012 /* MagicBar.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		010000000000000000000601 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2650;
+				LastUpgradeCheck = 2650;
+				TargetAttributes = {
+					010000000000000000000401 = {
+						CreatedOnToolsVersion = 26.5;
+					};
+				};
+			};
+			buildConfigurationList = 010000000000000000000700 /* Build configuration list for PBXProject "MagicBar" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 010000000000000000000301;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 010000000000000000000305 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				010000000000000000000401 /* MagicBar */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		010000000000000000000502 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				01000000000000000000010F /* AppIcon.icns in Resources */,
+				010000000000000000000110 /* MagicBarIcon.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		010000000000000000000501 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				010000000000000000000101 /* AppCatalog.swift in Sources */,
+				010000000000000000000102 /* AppDelegate.swift in Sources */,
+				010000000000000000000103 /* CommandStrip.swift in Sources */,
+				010000000000000000000104 /* DisplayIdentity.swift in Sources */,
+				010000000000000000000105 /* DisplayProfile.swift in Sources */,
+				010000000000000000000106 /* InputSenders.swift in Sources */,
+				010000000000000000000107 /* MagicBarView.swift in Sources */,
+				010000000000000000000108 /* MagicBarWindow.swift in Sources */,
+				010000000000000000000109 /* OverlayController.swift in Sources */,
+				01000000000000000000010A /* PreferencesWindowController.swift in Sources */,
+				01000000000000000000010B /* Settings.swift in Sources */,
+				01000000000000000000010C /* WindowManager.swift in Sources */,
+				01000000000000000000010D /* WorkspaceLauncher.swift in Sources */,
+				01000000000000000000010E /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		010000000000000000000801 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		010000000000000000000802 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES_AGGRESSIVE;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		010000000000000000000803 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEVELOPMENT_LANGUAGE = en;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MagicBar/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.magicbar.MagicBar;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		010000000000000000000804 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEVELOPMENT_LANGUAGE = en;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MagicBar/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.magicbar.MagicBar;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		010000000000000000000700 /* Build configuration list for PBXProject "MagicBar" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				010000000000000000000801 /* Debug */,
+				010000000000000000000802 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		010000000000000000000701 /* Build configuration list for PBXNativeTarget "MagicBar" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				010000000000000000000803 /* Debug */,
+				010000000000000000000804 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 010000000000000000000601 /* Project object */;
+}

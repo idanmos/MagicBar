@@ -1,5 +1,7 @@
 .build/
 .swiftpm/
+.xcodebuild/
 DerivedData/
 dist/
 *.xcuserstate
+xcuserdata/
