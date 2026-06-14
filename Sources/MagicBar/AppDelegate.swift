@@ -1,0 +1,92 @@
+import AppKit
+
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    private var statusItem: NSStatusItem?
+    private var overlayController: OverlayController?
+    private var preferencesWindowController: PreferencesWindowController?
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.setActivationPolicy(.accessory)
+
+        overlayController = OverlayController()
+        overlayController?.install()
+        installStatusItem()
+
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(screenParametersChanged),
+            name: NSApplication.didChangeScreenParametersNotification,
+            object: nil
+        )
+    }
+
+    private func installStatusItem() {
+        let item = statusItem ?? NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        item.button?.title = "MagicBar"
+
+        let menu = NSMenu()
+        menu.addItem(NSMenuItem(title: "Preferences...", action: #selector(openPreferences), keyEquivalent: ","))
+        menu.addItem(NSMenuItem(title: "Refresh Bars", action: #selector(refreshBars), keyEquivalent: "r"))
+        menu.addItem(NSMenuItem.separator())
+        menu.addItem(NSMenuItem(
+            title: Settings.shared.showOnPrimaryScreen ? "Hide On Primary Display" : "Show On Primary Display",
+            action: #selector(togglePrimaryDisplay),
+            keyEquivalent: ""
+        ))
+        menu.addItem(NSMenuItem(
+            title: Settings.shared.showContextStrip ? "Hide Command Strip" : "Show Command Strip",
+            action: #selector(toggleCommandStrip),
+            keyEquivalent: ""
+        ))
+        menu.addItem(NSMenuItem.separator())
+        menu.addItem(NSMenuItem(title: "Open Coding Workspace", action: #selector(openCodingWorkspace), keyEquivalent: "1"))
+        menu.addItem(NSMenuItem(title: "Open Meeting Workspace", action: #selector(openMeetingWorkspace), keyEquivalent: "2"))
+        menu.addItem(NSMenuItem.separator())
+        menu.addItem(NSMenuItem(title: "Quit MagicBar", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+
+        item.menu = menu
+        statusItem = item
+    }
+
+    @objc private func openPreferences() {
+        if preferencesWindowController == nil {
+            preferencesWindowController = PreferencesWindowController(onChange: { [weak self] in
+                self?.installStatusItem()
+                self?.overlayController?.rebuild()
+            })
+        }
+
+        preferencesWindowController?.showWindow(nil)
+        preferencesWindowController?.window?.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    @objc private func refreshBars() {
+        overlayController?.rebuild()
+    }
+
+    @objc private func togglePrimaryDisplay() {
+        Settings.shared.showOnPrimaryScreen.toggle()
+        installStatusItem()
+        overlayController?.rebuild()
+    }
+
+    @objc private func toggleCommandStrip() {
+        Settings.shared.showContextStrip.toggle()
+        installStatusItem()
+        overlayController?.reloadAll()
+    }
+
+    @objc private func openCodingWorkspace() {
+        WorkspaceLauncher.open(.coding)
+    }
+
+    @objc private func openMeetingWorkspace() {
+        WorkspaceLauncher.open(.meeting)
+    }
+
+    @objc private func screenParametersChanged() {
+        overlayController?.rebuild()
+    }
+}

@@ -1,0 +1,79 @@
+import AppKit
+
+struct AppItem: Hashable {
+    let bundleID: String
+    let name: String
+    let icon: NSImage?
+    let runningApplication: NSRunningApplication?
+
+    var isRunning: Bool { runningApplication != nil }
+    var isActive: Bool { runningApplication?.isActive == true }
+}
+
+@MainActor
+enum AppCatalog {
+    static func visibleApps(limit: Int) -> [AppItem] {
+        let runningApps = NSWorkspace.shared.runningApplications
+            .filter { $0.activationPolicy == .regular && !$0.isTerminated && $0.bundleIdentifier != nil }
+
+        let runningByBundleID = Dictionary(grouping: runningApps, by: { $0.bundleIdentifier ?? "" })
+            .compactMapValues { apps in apps.first }
+
+        var items: [AppItem] = []
+        var seen = Set<String>()
+
+        for bundleID in Settings.shared.pinnedAppBundleIDs {
+            guard seen.insert(bundleID).inserted else { continue }
+            let running = runningByBundleID[bundleID]
+            items.append(item(bundleID: bundleID, running: running))
+        }
+
+        for app in runningApps.sorted(by: { ($0.localizedName ?? "") < ($1.localizedName ?? "") }) {
+            guard let bundleID = app.bundleIdentifier, seen.insert(bundleID).inserted else { continue }
+            items.append(item(bundleID: bundleID, running: app))
+        }
+
+        return Array(items.prefix(limit))
+    }
+
+    static func launchOrActivate(bundleID: String) {
+        if let app = NSWorkspace.shared.runningApplications.first(where: { $0.bundleIdentifier == bundleID }) {
+            app.activate(options: [.activateAllWindows])
+            return
+        }
+
+        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return }
+        let configuration = NSWorkspace.OpenConfiguration()
+        NSWorkspace.shared.openApplication(at: url, configuration: configuration)
+    }
+
+    static func hide(bundleID: String) {
+        NSWorkspace.shared.runningApplications
+            .filter { $0.bundleIdentifier == bundleID }
+            .forEach { $0.hide() }
+    }
+
+    static func terminate(bundleID: String) {
+        NSWorkspace.shared.runningApplications
+            .filter { $0.bundleIdentifier == bundleID }
+            .forEach { $0.terminate() }
+    }
+
+    static func forceTerminate(bundleID: String) {
+        NSWorkspace.shared.runningApplications
+            .filter { $0.bundleIdentifier == bundleID }
+            .forEach { $0.forceTerminate() }
+    }
+
+    private static func item(bundleID: String, running: NSRunningApplication?) -> AppItem {
+        let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID)
+        let name = running?.localizedName ?? url?.deletingPathExtension().lastPathComponent ?? fallbackName(for: bundleID)
+        let icon = running?.icon ?? url.map { NSWorkspace.shared.icon(forFile: $0.path) }
+
+        return AppItem(bundleID: bundleID, name: name, icon: icon, runningApplication: running)
+    }
+
+    private static func fallbackName(for bundleID: String) -> String {
+        bundleID.split(separator: ".").last.map(String.init) ?? bundleID
+    }
+}
