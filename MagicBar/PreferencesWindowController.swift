@@ -2,6 +2,16 @@ import AppKit
 
 @MainActor
 final class PreferencesWindowController: NSWindowController {
+    private enum Colors {
+        static let window = NSColor(calibratedWhite: 0.115, alpha: 1)
+        static let sidebar = NSColor(calibratedWhite: 0.085, alpha: 1)
+        static let group = NSColor(calibratedWhite: 0.155, alpha: 1)
+        static let groupHero = NSColor(calibratedWhite: 0.145, alpha: 1)
+        static let separator = NSColor.white.withAlphaComponent(0.055)
+        static let secondaryText = NSColor.white.withAlphaComponent(0.58)
+        static let tertiaryText = NSColor.white.withAlphaComponent(0.42)
+    }
+
     private enum Pane: String, CaseIterable {
         case general = "General"
         case displays = "Displays"
@@ -16,6 +26,16 @@ final class PreferencesWindowController: NSWindowController {
             case .touchBar: return "rectangle.bottomthird.inset.filled"
             case .apps: return "app.badge"
             case .permissions: return "lock.shield"
+            }
+        }
+
+        var iconColor: NSColor {
+            switch self {
+            case .general: return .systemGray
+            case .displays: return .systemBlue
+            case .touchBar: return .systemPurple
+            case .apps: return .systemIndigo
+            case .permissions: return .systemRed
             }
         }
 
@@ -35,6 +55,13 @@ final class PreferencesWindowController: NSWindowController {
         }
     }
 
+    private struct SidebarItem {
+        let title: String
+        let symbolName: String
+        let color: NSColor
+        let pane: Pane?
+    }
+
     private let onChange: () -> Void
     private let pinnedField = NSTextField()
     private let pinnedPopup = NSPopUpButton()
@@ -45,19 +72,42 @@ final class PreferencesWindowController: NSWindowController {
     private var selectedAppsDisplayKey: String?
     private var sidebarButtons: [Pane: NSButton] = [:]
 
+    private var sidebarItems: [SidebarItem] {
+        [
+            SidebarItem(title: "Wi-Fi", symbolName: "wifi", color: .systemBlue, pane: nil),
+            SidebarItem(title: "Bluetooth", symbolName: "dot.radiowaves.left.and.right", color: .systemBlue, pane: nil),
+            SidebarItem(title: "Network", symbolName: "network", color: .systemBlue, pane: nil),
+            SidebarItem(title: "Battery", symbolName: "battery.100", color: .systemGreen, pane: nil),
+            SidebarItem(title: Pane.general.rawValue, symbolName: Pane.general.symbolName, color: Pane.general.iconColor, pane: .general),
+            SidebarItem(title: "Accessibility", symbolName: "accessibility", color: .systemBlue, pane: .permissions),
+            SidebarItem(title: "Appearance", symbolName: "circle.lefthalf.filled", color: .black, pane: .touchBar),
+            SidebarItem(title: "Desktop & Dock", symbolName: "dock.rectangle", color: .darkGray, pane: .apps),
+            SidebarItem(title: Pane.displays.rawValue, symbolName: Pane.displays.symbolName, color: Pane.displays.iconColor, pane: .displays),
+            SidebarItem(title: "Menu Bar", symbolName: "menubar.rectangle", color: .systemGray, pane: nil),
+            SidebarItem(title: "Spotlight", symbolName: "magnifyingglass", color: .systemBlue, pane: nil),
+            SidebarItem(title: "Wallpaper", symbolName: "camera.macro", color: .systemCyan, pane: nil),
+            SidebarItem(title: "Notifications", symbolName: "bell.fill", color: .systemRed, pane: nil),
+            SidebarItem(title: "Sound", symbolName: "speaker.wave.2.fill", color: .systemPink, pane: nil),
+            SidebarItem(title: "Focus", symbolName: "moon.fill", color: .systemPurple, pane: nil)
+        ]
+    }
+
     init(onChange: @escaping () -> Void) {
         self.onChange = onChange
 
         let viewController = NSViewController()
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 880, height: 680),
-            styleMask: [.titled, .closable, .miniaturizable, .resizable],
+            contentRect: NSRect(x: 0, y: 0, width: 980, height: 760),
+            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered,
             defer: false
         )
         window.title = "MagicBar"
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        window.appearance = NSAppearance(named: .darkAqua)
         window.center()
-        window.contentMinSize = NSSize(width: 820, height: 560)
+        window.contentMinSize = NSSize(width: 900, height: 640)
         window.contentViewController = viewController
 
         super.init(window: window)
@@ -72,7 +122,7 @@ final class PreferencesWindowController: NSWindowController {
     private func makeView() -> NSView {
         let root = NSView()
         root.wantsLayer = true
-        root.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
+        root.layer?.backgroundColor = Colors.window.cgColor
 
         let sidebar = makeSidebar()
         let content = makeContentShell()
@@ -84,7 +134,7 @@ final class PreferencesWindowController: NSWindowController {
             sidebar.leadingAnchor.constraint(equalTo: root.leadingAnchor),
             sidebar.topAnchor.constraint(equalTo: root.topAnchor),
             sidebar.bottomAnchor.constraint(equalTo: root.bottomAnchor),
-            sidebar.widthAnchor.constraint(equalToConstant: 228),
+            sidebar.widthAnchor.constraint(equalToConstant: 300),
 
             content.leadingAnchor.constraint(equalTo: sidebar.trailingAnchor),
             content.trailingAnchor.constraint(equalTo: root.trailingAnchor),
@@ -100,35 +150,108 @@ final class PreferencesWindowController: NSWindowController {
     private func makeSidebar() -> NSView {
         let sidebar = NSView()
         sidebar.wantsLayer = true
-        sidebar.layer?.backgroundColor = NSColor.controlBackgroundColor.withAlphaComponent(0.48).cgColor
+        sidebar.layer?.backgroundColor = Colors.sidebar.cgColor
         sidebar.translatesAutoresizingMaskIntoConstraints = false
 
         let search = NSSearchField()
         search.placeholderString = "Search"
+        search.font = .systemFont(ofSize: 16)
         search.translatesAutoresizingMaskIntoConstraints = false
+
+        let account = accountHeader()
+        account.translatesAutoresizingMaskIntoConstraints = false
 
         sidebarStack.orientation = .vertical
         sidebarStack.alignment = .leading
-        sidebarStack.spacing = 6
+        sidebarStack.spacing = 7
         sidebarStack.translatesAutoresizingMaskIntoConstraints = false
 
         sidebar.addSubview(search)
+        sidebar.addSubview(account)
         sidebar.addSubview(sidebarStack)
 
         NSLayoutConstraint.activate([
-            search.leadingAnchor.constraint(equalTo: sidebar.leadingAnchor, constant: 14),
-            search.trailingAnchor.constraint(equalTo: sidebar.trailingAnchor, constant: -14),
-            search.topAnchor.constraint(equalTo: sidebar.topAnchor, constant: 52),
+            search.leadingAnchor.constraint(equalTo: sidebar.leadingAnchor, constant: 26),
+            search.trailingAnchor.constraint(equalTo: sidebar.trailingAnchor, constant: -26),
+            search.topAnchor.constraint(equalTo: sidebar.topAnchor, constant: 86),
+            search.heightAnchor.constraint(equalToConstant: 38),
 
-            sidebarStack.leadingAnchor.constraint(equalTo: sidebar.leadingAnchor, constant: 14),
-            sidebarStack.trailingAnchor.constraint(equalTo: sidebar.trailingAnchor, constant: -14),
-            sidebarStack.topAnchor.constraint(equalTo: search.bottomAnchor, constant: 18)
+            account.leadingAnchor.constraint(equalTo: sidebar.leadingAnchor, constant: 28),
+            account.trailingAnchor.constraint(equalTo: sidebar.trailingAnchor, constant: -24),
+            account.topAnchor.constraint(equalTo: search.bottomAnchor, constant: 20),
+
+            sidebarStack.leadingAnchor.constraint(equalTo: sidebar.leadingAnchor, constant: 26),
+            sidebarStack.trailingAnchor.constraint(equalTo: sidebar.trailingAnchor, constant: -24),
+            sidebarStack.topAnchor.constraint(equalTo: account.bottomAnchor, constant: 26)
         ])
 
         return sidebar
     }
 
+    private func accountHeader() -> NSView {
+        let row = NSStackView()
+        row.orientation = .horizontal
+        row.alignment = .centerY
+        row.spacing = 12
+
+        let avatar = iconBadge(symbolName: "sparkles", color: .systemOrange, size: 52, symbolPointSize: 28)
+        avatar.layer?.cornerRadius = 26
+
+        let labels = NSStackView()
+        labels.orientation = .vertical
+        labels.alignment = .leading
+        labels.spacing = 2
+
+        let title = NSTextField(labelWithString: NSFullUserName().isEmpty ? NSUserName() : NSFullUserName())
+        title.font = .systemFont(ofSize: 15, weight: .semibold)
+        title.textColor = .labelColor
+
+        let subtitle = NSTextField(labelWithString: "MagicBar Account")
+        subtitle.font = .systemFont(ofSize: 12, weight: .medium)
+        subtitle.textColor = Colors.secondaryText
+
+        labels.addArrangedSubview(title)
+        labels.addArrangedSubview(subtitle)
+
+        row.addArrangedSubview(avatar)
+        row.addArrangedSubview(labels)
+        return row
+    }
+
+    private func iconBadge(symbolName: String, color: NSColor, size: CGFloat = 28, symbolPointSize: CGFloat = 17) -> NSView {
+        let badge = NSView()
+        badge.wantsLayer = true
+        badge.layer?.cornerRadius = min(8, size * 0.22)
+        badge.layer?.backgroundColor = color.cgColor
+        badge.translatesAutoresizingMaskIntoConstraints = false
+
+        let imageView = NSImageView(image: NSImage(systemSymbolName: symbolName, accessibilityDescription: nil) ?? NSImage())
+        imageView.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: symbolPointSize, weight: .semibold)
+        imageView.contentTintColor = .white
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+
+        badge.addSubview(imageView)
+        NSLayoutConstraint.activate([
+            badge.widthAnchor.constraint(equalToConstant: size),
+            badge.heightAnchor.constraint(equalToConstant: size),
+            imageView.centerXAnchor.constraint(equalTo: badge.centerXAnchor),
+            imageView.centerYAnchor.constraint(equalTo: badge.centerYAnchor),
+            imageView.widthAnchor.constraint(equalToConstant: size * 0.64),
+            imageView.heightAnchor.constraint(equalToConstant: size * 0.64)
+        ])
+
+        return badge
+    }
+
     private func makeContentShell() -> NSView {
+        let shell = NSView()
+        shell.wantsLayer = true
+        shell.layer?.backgroundColor = Colors.window.cgColor
+        shell.translatesAutoresizingMaskIntoConstraints = false
+
+        let nav = navigationPill()
+        nav.translatesAutoresizingMaskIntoConstraints = false
+
         let scrollView = NSScrollView()
         scrollView.hasVerticalScroller = true
         scrollView.drawsBackground = false
@@ -138,32 +261,99 @@ final class PreferencesWindowController: NSWindowController {
         scrollView.documentView = contentContainer
         contentContainer.widthAnchor.constraint(equalTo: scrollView.contentView.widthAnchor).isActive = true
 
-        return scrollView
+        shell.addSubview(nav)
+        shell.addSubview(scrollView)
+
+        NSLayoutConstraint.activate([
+            nav.leadingAnchor.constraint(equalTo: shell.leadingAnchor, constant: 28),
+            nav.topAnchor.constraint(equalTo: shell.topAnchor, constant: 54),
+            nav.widthAnchor.constraint(equalToConstant: 96),
+            nav.heightAnchor.constraint(equalToConstant: 48),
+
+            scrollView.leadingAnchor.constraint(equalTo: shell.leadingAnchor),
+            scrollView.trailingAnchor.constraint(equalTo: shell.trailingAnchor),
+            scrollView.topAnchor.constraint(equalTo: nav.bottomAnchor, constant: 8),
+            scrollView.bottomAnchor.constraint(equalTo: shell.bottomAnchor)
+        ])
+
+        return shell
+    }
+
+    private func navigationPill() -> NSView {
+        let container = NSView()
+        container.wantsLayer = true
+        container.layer?.cornerRadius = 24
+        container.layer?.borderWidth = 1
+        container.layer?.borderColor = NSColor.white.withAlphaComponent(0.08).cgColor
+        container.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.055).cgColor
+
+        let back = NSImageView(image: NSImage(systemSymbolName: "chevron.left", accessibilityDescription: nil) ?? NSImage())
+        let forward = NSImageView(image: NSImage(systemSymbolName: "chevron.right", accessibilityDescription: nil) ?? NSImage())
+        [back, forward].forEach {
+            $0.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 24, weight: .semibold)
+            $0.contentTintColor = Colors.tertiaryText
+            $0.translatesAutoresizingMaskIntoConstraints = false
+            container.addSubview($0)
+        }
+
+        let divider = NSView()
+        divider.wantsLayer = true
+        divider.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.08).cgColor
+        divider.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(divider)
+
+        NSLayoutConstraint.activate([
+            back.centerYAnchor.constraint(equalTo: container.centerYAnchor),
+            back.centerXAnchor.constraint(equalTo: container.leadingAnchor, constant: 30),
+            back.widthAnchor.constraint(equalToConstant: 22),
+            back.heightAnchor.constraint(equalToConstant: 28),
+
+            divider.centerXAnchor.constraint(equalTo: container.centerXAnchor),
+            divider.centerYAnchor.constraint(equalTo: container.centerYAnchor),
+            divider.widthAnchor.constraint(equalToConstant: 1),
+            divider.heightAnchor.constraint(equalToConstant: 28),
+
+            forward.centerYAnchor.constraint(equalTo: container.centerYAnchor),
+            forward.centerXAnchor.constraint(equalTo: container.trailingAnchor, constant: -30),
+            forward.widthAnchor.constraint(equalToConstant: 22),
+            forward.heightAnchor.constraint(equalToConstant: 28)
+        ])
+
+        return container
     }
 
     private func rebuildSidebar() {
         sidebarStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
         sidebarButtons.removeAll()
 
-        for pane in Pane.allCases {
-            let button = NSButton(title: pane.rawValue, target: self, action: #selector(selectPane(_:)))
-            button.identifier = NSUserInterfaceItemIdentifier(pane.rawValue)
+        for item in sidebarItems {
+            let button = NSButton(title: item.title, target: self, action: #selector(selectPane(_:)))
+            button.identifier = item.pane.map { NSUserInterfaceItemIdentifier($0.rawValue) }
             button.bezelStyle = .regularSquare
             button.isBordered = false
             button.alignment = .left
-            button.image = NSImage(systemSymbolName: pane.symbolName, accessibilityDescription: pane.rawValue)
+            let image = NSImage(systemSymbolName: item.symbolName, accessibilityDescription: item.title)
+            image?.isTemplate = true
+            button.image = image
             button.imagePosition = .imageLeading
-            button.contentTintColor = pane == selectedPane ? .white : .labelColor
+            button.contentTintColor = item.pane == selectedPane ? .white : item.color
+            button.font = .systemFont(ofSize: 16, weight: .semibold)
+            button.isEnabled = item.pane != nil
+            if item.pane == nil {
+                button.alphaValue = 0.72
+            }
             button.wantsLayer = true
-            button.layer?.cornerRadius = 7
-            button.layer?.backgroundColor = pane == selectedPane
+            button.layer?.cornerRadius = 10
+            button.layer?.backgroundColor = item.pane == selectedPane
                 ? NSColor.controlAccentColor.cgColor
                 : NSColor.clear.cgColor
             button.translatesAutoresizingMaskIntoConstraints = false
-            button.widthAnchor.constraint(equalToConstant: 192).isActive = true
-            button.heightAnchor.constraint(equalToConstant: 32).isActive = true
+            button.widthAnchor.constraint(equalToConstant: 248).isActive = true
+            button.heightAnchor.constraint(equalToConstant: 42).isActive = true
 
-            sidebarButtons[pane] = button
+            if let pane = item.pane {
+                sidebarButtons[pane] = button
+            }
             sidebarStack.addArrangedSubview(button)
         }
     }
@@ -173,9 +363,9 @@ final class PreferencesWindowController: NSWindowController {
 
         let root = NSStackView()
         root.orientation = .vertical
-        root.alignment = .leading
-        root.spacing = 18
-        root.edgeInsets = NSEdgeInsets(top: 32, left: 28, bottom: 32, right: 28)
+        root.alignment = .centerX
+        root.spacing = 16
+        root.edgeInsets = NSEdgeInsets(top: 0, left: 32, bottom: 32, right: 32)
         root.translatesAutoresizingMaskIntoConstraints = false
 
         contentContainer.addSubview(root)
@@ -224,18 +414,21 @@ final class PreferencesWindowController: NSWindowController {
         stack.orientation = .vertical
         stack.alignment = .centerX
         stack.spacing = 8
+        stack.edgeInsets = NSEdgeInsets(top: 34, left: 24, bottom: 28, right: 24)
         stack.translatesAutoresizingMaskIntoConstraints = false
+        stack.wantsLayer = true
+        stack.layer?.cornerRadius = 16
+        stack.layer?.backgroundColor = Colors.groupHero.cgColor
 
-        let icon = NSImageView(image: NSImage(systemSymbolName: pane.symbolName, accessibilityDescription: pane.rawValue) ?? NSImage())
-        icon.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 34, weight: .regular)
-        icon.contentTintColor = .secondaryLabelColor
+        let icon = iconBadge(symbolName: pane.symbolName, color: pane.iconColor, size: 72, symbolPointSize: 42)
 
         let title = NSTextField(labelWithString: pane.rawValue)
-        title.font = .systemFont(ofSize: 26, weight: .bold)
+        title.font = .systemFont(ofSize: 29, weight: .bold)
+        title.textColor = .labelColor
 
         let subtitle = NSTextField(labelWithString: pane.subtitle)
-        subtitle.font = .systemFont(ofSize: 13)
-        subtitle.textColor = .secondaryLabelColor
+        subtitle.font = .systemFont(ofSize: 15, weight: .semibold)
+        subtitle.textColor = Colors.secondaryText
         subtitle.alignment = .center
 
         stack.addArrangedSubview(icon)
@@ -250,11 +443,11 @@ final class PreferencesWindowController: NSWindowController {
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 0
-        stack.edgeInsets = NSEdgeInsets(top: 4, left: 10, bottom: 4, right: 10)
+        stack.edgeInsets = NSEdgeInsets(top: 0, left: 18, bottom: 0, right: 18)
         stack.translatesAutoresizingMaskIntoConstraints = false
         stack.wantsLayer = true
-        stack.layer?.cornerRadius = 12
-        stack.layer?.backgroundColor = NSColor.controlBackgroundColor.withAlphaComponent(0.72).cgColor
+        stack.layer?.cornerRadius = 16
+        stack.layer?.backgroundColor = Colors.group.cgColor
 
         for (index, row) in rows.enumerated() {
             stack.addArrangedSubview(row)
@@ -299,8 +492,8 @@ final class PreferencesWindowController: NSWindowController {
 
     private func statusRow(title: String, value: String) -> NSView {
         let status = NSTextField(labelWithString: value)
-        status.font = .systemFont(ofSize: 13, weight: .medium)
-        status.textColor = .secondaryLabelColor
+        status.font = .systemFont(ofSize: 14, weight: .semibold)
+        status.textColor = Colors.secondaryText
         return row(title: title, trailing: status)
     }
 
@@ -320,11 +513,12 @@ final class PreferencesWindowController: NSWindowController {
         let view = NSStackView()
         view.orientation = .horizontal
         view.alignment = .centerY
-        view.spacing = 12
-        view.edgeInsets = NSEdgeInsets(top: 10, left: 0, bottom: 10, right: 0)
+        view.spacing = 14
+        view.edgeInsets = NSEdgeInsets(top: 13, left: 0, bottom: 13, right: 0)
 
         let label = NSTextField(labelWithString: title)
-        label.font = .systemFont(ofSize: 13)
+        label.font = .systemFont(ofSize: 15, weight: .semibold)
+        label.textColor = .labelColor
         label.setContentHuggingPriority(.defaultLow, for: .horizontal)
 
         view.addArrangedSubview(label)
@@ -421,8 +615,8 @@ final class PreferencesWindowController: NSWindowController {
 
     private func description(_ value: String) -> NSTextField {
         let field = NSTextField(labelWithString: value)
-        field.font = .systemFont(ofSize: 12)
-        field.textColor = .secondaryLabelColor
+        field.font = .systemFont(ofSize: 13, weight: .medium)
+        field.textColor = Colors.secondaryText
         return field
     }
 
@@ -433,7 +627,10 @@ final class PreferencesWindowController: NSWindowController {
     }
 
     private func button(_ title: String, action: Selector) -> NSButton {
-        NSButton(title: title, target: self, action: action)
+        let button = NSButton(title: title, target: self, action: action)
+        button.bezelStyle = .rounded
+        button.font = .systemFont(ofSize: 13, weight: .medium)
+        return button
     }
 
     private func buttonRow(_ buttons: [NSButton]) -> NSView {
@@ -445,10 +642,12 @@ final class PreferencesWindowController: NSWindowController {
     }
 
     private func hairline() -> NSView {
-        let line = NSBox()
-        line.boxType = .separator
+        let line = NSView()
+        line.wantsLayer = true
+        line.layer?.backgroundColor = Colors.separator.cgColor
         line.translatesAutoresizingMaskIntoConstraints = false
         line.widthAnchor.constraint(equalToConstant: 540).isActive = true
+        line.heightAnchor.constraint(equalToConstant: 1).isActive = true
         return line
     }
 
