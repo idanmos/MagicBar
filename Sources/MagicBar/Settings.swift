@@ -69,9 +69,19 @@ final class Settings {
     private let didMigrateVisibleFrameCenteredPlacementKey = "didMigrateVisibleFrameCenteredPlacement"
     private let didMigratePhysicalFrameCenteredPlacementKey = "didMigratePhysicalFrameCenteredPlacement"
 
+    private func persist(_ value: Any?, forKey key: String) {
+        defaults.set(value, forKey: key)
+        defaults.synchronize()
+    }
+
+    private func removeValue(forKey key: String) {
+        defaults.removeObject(forKey: key)
+        defaults.synchronize()
+    }
+
     var showOnPrimaryScreen: Bool {
         get { defaults.bool(forKey: showOnPrimaryScreenKey) }
-        set { defaults.set(newValue, forKey: showOnPrimaryScreenKey) }
+        set { persist(newValue, forKey: showOnPrimaryScreenKey) }
     }
 
     var showContextStrip: Bool {
@@ -79,7 +89,7 @@ final class Settings {
             guard defaults.object(forKey: showContextStripKey) != nil else { return true }
             return defaults.bool(forKey: showContextStripKey)
         }
-        set { defaults.set(newValue, forKey: showContextStripKey) }
+        set { persist(newValue, forKey: showContextStripKey) }
     }
 
     var compactMode: Bool {
@@ -100,8 +110,8 @@ final class Settings {
             return .proportional
         }
         set {
-            defaults.set(newValue.rawValue, forKey: sizeModeKey)
-            defaults.set(newValue == .small, forKey: compactModeKey)
+            persist(newValue.rawValue, forKey: sizeModeKey)
+            persist(newValue == .small, forKey: compactModeKey)
         }
     }
 
@@ -116,7 +126,7 @@ final class Settings {
 
             return theme
         }
-        set { defaults.set(newValue.rawValue, forKey: touchBarThemeKey) }
+        set { persist(newValue.rawValue, forKey: touchBarThemeKey) }
     }
 
     func resetLayout() {
@@ -143,7 +153,11 @@ final class Settings {
             }
             return values
         }
-        set { defaults.set(newValue, forKey: pinnedAppsKey) }
+        set { persist(newValue, forKey: pinnedAppsKey) }
+    }
+
+    func resetPinnedApps() {
+        removeValue(forKey: pinnedAppsKey)
     }
 
     func isPinnedApp(_ bundleID: String) -> Bool {
@@ -185,11 +199,11 @@ final class Settings {
     }
 
     func setHorizontalPosition(_ position: MagicBarHorizontalPosition, for displayKey: String) {
-        defaults.set(position.rawValue, forKey: displayPositionPrefix + displayKey)
+        persist(position.rawValue, forKey: displayPositionPrefix + displayKey)
     }
 
     func resetHorizontalPosition(for displayKey: String) {
-        defaults.removeObject(forKey: displayPositionPrefix + displayKey)
+        removeValue(forKey: displayPositionPrefix + displayKey)
     }
 
     func sizeMode(for displayKey: String) -> MagicBarSizeMode {
@@ -204,11 +218,11 @@ final class Settings {
     }
 
     func setSizeMode(_ mode: MagicBarSizeMode, for displayKey: String) {
-        defaults.set(mode.rawValue, forKey: displaySizeModePrefix + displayKey)
+        persist(mode.rawValue, forKey: displaySizeModePrefix + displayKey)
     }
 
     func resetSizeMode(for displayKey: String) {
-        defaults.removeObject(forKey: displaySizeModePrefix + displayKey)
+        removeValue(forKey: displaySizeModePrefix + displayKey)
     }
 
     func isTouchBarVisible(for displayKey: String) -> Bool {
@@ -220,11 +234,11 @@ final class Settings {
     }
 
     func setTouchBarVisible(_ visible: Bool, for displayKey: String) {
-        defaults.set(visible, forKey: displayTouchBarPrefix + displayKey)
+        persist(visible, forKey: displayTouchBarPrefix + displayKey)
     }
 
     func resetTouchBarVisibility(for displayKey: String) {
-        defaults.removeObject(forKey: displayTouchBarPrefix + displayKey)
+        removeValue(forKey: displayTouchBarPrefix + displayKey)
     }
 
     func resetDisplayLayout(for displayKey: String) {
@@ -236,37 +250,37 @@ final class Settings {
 
     func resetAllHorizontalPositions() {
         for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(displayPositionPrefix) {
-            defaults.removeObject(forKey: key)
+            removeValue(forKey: key)
         }
     }
 
     func resetAllDisplaySizeModes() {
         for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(displaySizeModePrefix) {
-            defaults.removeObject(forKey: key)
+            removeValue(forKey: key)
         }
     }
 
     func resetAllDisplayTouchBarVisibility() {
         for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(displayTouchBarPrefix) {
-            defaults.removeObject(forKey: key)
+            removeValue(forKey: key)
         }
     }
 
     func migrateToVisibleFrameCenteredPlacementIfNeeded() {
         guard !defaults.bool(forKey: didMigrateVisibleFrameCenteredPlacementKey) else { return }
         resetAllHorizontalPositions()
-        defaults.set(true, forKey: didMigrateVisibleFrameCenteredPlacementKey)
+        persist(true, forKey: didMigrateVisibleFrameCenteredPlacementKey)
     }
 
     func migrateToPhysicalFrameCenteredPlacementIfNeeded() {
         guard !defaults.bool(forKey: didMigratePhysicalFrameCenteredPlacementKey) else { return }
         resetAllHorizontalPositions()
-        defaults.set(true, forKey: didMigratePhysicalFrameCenteredPlacementKey)
+        persist(true, forKey: didMigratePhysicalFrameCenteredPlacementKey)
     }
 
     var hiddenDisplayKeys: Set<String> {
         get { Set(defaults.stringArray(forKey: hiddenDisplayKeysKey) ?? []) }
-        set { defaults.set(Array(newValue), forKey: hiddenDisplayKeysKey) }
+        set { persist(Array(newValue).sorted(), forKey: hiddenDisplayKeysKey) }
     }
 
     func isDisplayHidden(_ displayKey: String) -> Bool {

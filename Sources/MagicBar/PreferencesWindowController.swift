@@ -514,7 +514,7 @@ final class PreferencesWindowController: NSWindowController {
     }
 
     @objc private func resetPinnedApps() {
-        UserDefaults.standard.removeObject(forKey: "pinnedApps")
+        Settings.shared.resetPinnedApps()
         onChange()
         rebuildContent()
     }
