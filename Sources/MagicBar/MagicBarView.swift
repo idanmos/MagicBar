@@ -6,7 +6,13 @@ final class MagicBarView: NSVisualEffectView {
     private let contextLabel = NSTextField(labelWithString: "")
     private let appStack = NSStackView()
     private let controlStack = NSStackView()
+    private let root = NSStackView()
     var onBackgroundDragEnded: (() -> Void)?
+    var barMenuProvider: (() -> NSMenu)? {
+        didSet {
+            refreshBarMenus()
+        }
+    }
 
     init(metrics: MagicBarMetrics) {
         self.metrics = metrics
@@ -31,6 +37,10 @@ final class MagicBarView: NSVisualEffectView {
     override func mouseDown(with event: NSEvent) {
         window?.performDrag(with: event)
         onBackgroundDragEnded?()
+    }
+
+    override func rightMouseDown(with event: NSEvent) {
+        showBarMenu(with: event, for: self)
     }
 
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
@@ -58,7 +68,6 @@ final class MagicBarView: NSVisualEffectView {
     }
 
     private func setupLayout() {
-        let root = NSStackView()
         root.orientation = .horizontal
         root.alignment = .centerY
         root.spacing = 12
@@ -241,12 +250,13 @@ final class MagicBarView: NSVisualEffectView {
     }
 
     private func commandButton(_ command: MagicCommand) -> NSButton {
-        let button = NSButton(title: command.title, target: self, action: #selector(runCommand(_:)))
+        let button = MagicCommandButton(title: command.title, target: self, action: #selector(runCommand(_:)))
         button.bezelStyle = .texturedRounded
         button.font = .systemFont(ofSize: 12, weight: .medium)
         button.toolTip = command.toolTip
         button.translatesAutoresizingMaskIntoConstraints = false
         button.identifier = NSUserInterfaceItemIdentifier(command.title)
+        button.barMenuProvider = { [weak self] in self?.barMenuProvider?() }
         commandRegistry[button.identifier!.rawValue] = command
 
         NSLayoutConstraint.activate([
@@ -276,8 +286,35 @@ final class MagicBarView: NSVisualEffectView {
 
     private var commandRegistry: [String: MagicCommand] = [:]
 
+    private func showBarMenu(with event: NSEvent, for view: NSView) {
+        guard let menu = barMenuProvider?() else { return }
+        NSMenu.popUpContextMenu(menu, with: event, for: view)
+    }
+
+    private func refreshBarMenus() {
+        let menu = barMenuProvider?()
+        self.menu = menu
+        root.menu = menu
+        contextLabel.menu = menu
+        controlStack.menu = menu
+    }
+
     private func draggedFileURLs(from sender: NSDraggingInfo) -> [URL] {
         sender.draggingPasteboard.readObjects(forClasses: [NSURL.self], options: nil) as? [URL] ?? []
+    }
+}
+
+@MainActor
+final class MagicCommandButton: NSButton {
+    var barMenuProvider: (() -> NSMenu?)?
+
+    override func rightMouseDown(with event: NSEvent) {
+        guard let menu = barMenuProvider?() else {
+            super.rightMouseDown(with: event)
+            return
+        }
+
+        NSMenu.popUpContextMenu(menu, with: event, for: self)
     }
 }
 

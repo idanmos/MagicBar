@@ -39,6 +39,9 @@ final class MagicBarWindow: NSPanel {
         barView.onBackgroundDragEnded = { [weak self] in
             self?.snapToNearestBottomSlot()
         }
+        barView.barMenuProvider = { [weak self] in
+            self?.barMenu() ?? NSMenu(title: "MagicBar")
+        }
         menu = barMenu()
     }
 
