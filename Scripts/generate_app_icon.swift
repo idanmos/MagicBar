@@ -67,59 +67,68 @@ func drawIcon(pixels: Int) -> NSBitmapImageRep {
     )
 
     NSGradient(colors: [
-        NSColor(calibratedRed: 0.10, green: 0.17, blue: 0.24, alpha: 1),
-        NSColor(calibratedRed: 0.07, green: 0.10, blue: 0.15, alpha: 1)
+        NSColor(calibratedRed: 0.08, green: 0.09, blue: 0.11, alpha: 1),
+        NSColor(calibratedRed: 0.12, green: 0.16, blue: 0.20, alpha: 1)
     ])!.draw(in: tilePath, angle: -90)
 
     NSGraphicsContext.current?.cgContext.setShadow(offset: .zero, blur: 0, color: nil)
 
-    NSColor.white.withAlphaComponent(0.10).setStroke()
+    NSColor.white.withAlphaComponent(0.16).setStroke()
     tilePath.lineWidth = r(4)
     tilePath.stroke()
 
-    let glow = NSRect(x: r(208), y: r(246), width: r(608), height: r(360))
+    let glow = NSRect(x: r(194), y: r(260), width: r(636), height: r(390))
     let glowPath = roundedRect(glow, radius: r(180))
     NSGradient(colors: [
-        NSColor(calibratedRed: 0.10, green: 0.78, blue: 1.0, alpha: 0.30),
-        NSColor(calibratedRed: 0.36, green: 0.34, blue: 1.0, alpha: 0.12),
+        NSColor(calibratedRed: 0.08, green: 0.64, blue: 1.0, alpha: 0.38),
+        NSColor(calibratedRed: 0.20, green: 0.35, blue: 1.0, alpha: 0.10),
         NSColor.clear
     ])!.draw(in: glowPath, angle: 90)
 
-    let bar = NSRect(x: r(226), y: r(414), width: r(572), height: r(196))
-    let barPath = roundedRect(bar, radius: r(98))
+    let bar = NSRect(x: r(206), y: r(392), width: r(612), height: r(226))
+    let barPath = roundedRect(bar, radius: r(113))
     NSGraphicsContext.current?.cgContext.setShadow(
-        offset: CGSize(width: 0, height: -r(18)),
-        blur: r(30),
-        color: NSColor.black.withAlphaComponent(0.28).cgColor
+        offset: CGSize(width: 0, height: -r(22)),
+        blur: r(36),
+        color: NSColor.black.withAlphaComponent(0.34).cgColor
     )
     NSGradient(colors: [
-        NSColor.white.withAlphaComponent(0.86),
-        NSColor(calibratedRed: 0.78, green: 0.91, blue: 1.0, alpha: 0.70)
+        NSColor(calibratedWhite: 1.0, alpha: 0.98),
+        NSColor(calibratedRed: 0.72, green: 0.88, blue: 1.0, alpha: 0.96)
     ])!.draw(in: barPath, angle: -90)
     NSGraphicsContext.current?.cgContext.setShadow(offset: .zero, blur: 0, color: nil)
 
-    NSColor.white.withAlphaComponent(0.52).setStroke()
-    barPath.lineWidth = r(3)
+    NSColor.white.withAlphaComponent(0.72).setStroke()
+    barPath.lineWidth = r(5)
     barPath.stroke()
 
-    let innerBar = NSRect(x: r(284), y: r(474), width: r(456), height: r(76))
-    let innerPath = roundedRect(innerBar, radius: r(38))
-    NSGradient(colors: [
-        NSColor(calibratedRed: 0.10, green: 0.18, blue: 0.26, alpha: 0.94),
-        NSColor(calibratedRed: 0.18, green: 0.33, blue: 0.42, alpha: 0.90)
-    ])!.draw(in: innerPath, angle: -90)
+    let appColors = [
+        NSColor(calibratedRed: 0.08, green: 0.50, blue: 1.0, alpha: 1),
+        NSColor(calibratedRed: 0.10, green: 0.78, blue: 0.96, alpha: 1),
+        NSColor(calibratedRed: 0.42, green: 0.36, blue: 1.0, alpha: 1),
+        NSColor(calibratedRed: 0.18, green: 0.82, blue: 0.48, alpha: 1)
+    ]
 
-    let dotY = r(310)
-    for x in [r(396), r(512), r(628)] {
-        let dot = NSBezierPath(ovalIn: NSRect(x: x - r(17), y: dotY - r(17), width: r(34), height: r(34)))
-        NSColor.white.withAlphaComponent(0.78).setFill()
-        dot.fill()
+    for (index, color) in appColors.enumerated() {
+        let x = r(334 + CGFloat(index) * 118)
+        let appRect = NSRect(x: x, y: r(468), width: r(74), height: r(74))
+        let appPath = roundedRect(appRect, radius: r(20))
+        NSGradient(colors: [
+            color.highlight(withLevel: 0.18) ?? color,
+            color.shadow(withLevel: 0.14) ?? color
+        ])!.draw(in: appPath, angle: -90)
+
+        NSColor.white.withAlphaComponent(0.42).setStroke()
+        appPath.lineWidth = r(2)
+        appPath.stroke()
     }
 
-    let highlight = NSRect(x: r(250), y: r(636), width: r(524), height: r(70))
-    let highlightPath = roundedRect(highlight, radius: r(35))
-    NSColor.white.withAlphaComponent(0.13).setFill()
-    highlightPath.fill()
+    let dotY = r(304)
+    for x in [r(384), r(512), r(640)] {
+        let dot = NSBezierPath(ovalIn: NSRect(x: x - r(21), y: dotY - r(21), width: r(42), height: r(42)))
+        NSColor.white.withAlphaComponent(0.92).setFill()
+        dot.fill()
+    }
 
     NSGraphicsContext.restoreGraphicsState()
     return rep
