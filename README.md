@@ -21,6 +21,7 @@ open dist/MagicBar.app
 
 - Shows one floating bottom bar on every non-primary screen.
 - Optionally shows a bar on the primary display.
+- Lets you drag the bar background and snaps it to bottom-left, bottom-center, or bottom-right.
 - Lists pinned apps first, then currently running regular apps.
 - Launches pinned apps or activates running apps when clicked.
 - Supports right-click app actions: open, pin, unpin, hide, quit, and force quit.

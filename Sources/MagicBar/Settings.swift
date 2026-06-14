@@ -1,5 +1,11 @@
 import Foundation
 
+enum MagicBarHorizontalPosition: String {
+    case left
+    case center
+    case right
+}
+
 @MainActor
 final class Settings {
     static let shared = Settings()
@@ -9,6 +15,7 @@ final class Settings {
     private let showContextStripKey = "showContextStrip"
     private let compactModeKey = "compactMode"
     private let pinnedAppsKey = "pinnedApps"
+    private let displayPositionPrefix = "displayPosition."
 
     var showOnPrimaryScreen: Bool {
         get { defaults.bool(forKey: showOnPrimaryScreenKey) }
@@ -43,5 +50,20 @@ final class Settings {
             return values
         }
         set { defaults.set(newValue, forKey: pinnedAppsKey) }
+    }
+
+    func horizontalPosition(for displayKey: String) -> MagicBarHorizontalPosition {
+        guard
+            let value = defaults.string(forKey: displayPositionPrefix + displayKey),
+            let position = MagicBarHorizontalPosition(rawValue: value)
+        else {
+            return .center
+        }
+
+        return position
+    }
+
+    func setHorizontalPosition(_ position: MagicBarHorizontalPosition, for displayKey: String) {
+        defaults.set(position.rawValue, forKey: displayPositionPrefix + displayKey)
     }
 }

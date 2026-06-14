@@ -7,6 +7,7 @@ final class MagicBarView: NSVisualEffectView {
     private let contextLabel = NSTextField(labelWithString: "")
     private let appStack = NSStackView()
     private let controlStack = NSStackView()
+    var onBackgroundDragEnded: (() -> Void)?
 
     init(displayIndex: Int) {
         self.displayIndex = displayIndex
@@ -25,6 +26,11 @@ final class MagicBarView: NSVisualEffectView {
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        window?.performDrag(with: event)
+        onBackgroundDragEnded?()
     }
 
     func reload() {
