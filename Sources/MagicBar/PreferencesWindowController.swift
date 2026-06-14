@@ -46,12 +46,8 @@ final class PreferencesWindowController: NSWindowController {
             isOn: Settings.shared.showContextStrip,
             action: #selector(toggleCommandStrip(_:))
         ))
-        root.addArrangedSubview(checkbox(
-            title: "Use compact bar sizing",
-            isOn: Settings.shared.compactMode,
-            action: #selector(toggleCompactMode(_:))
-        ))
         root.addArrangedSubview(sizePicker())
+        root.addArrangedSubview(button("Reset Layout", action: #selector(resetLayout)))
         root.addArrangedSubview(button(accessibilityTitle(), action: #selector(requestAccessibilityPermission)))
 
         root.addArrangedSubview(title("Pinned Apps"))
@@ -136,14 +132,14 @@ final class PreferencesWindowController: NSWindowController {
         onChange()
     }
 
-    @objc private func toggleCompactMode(_ sender: NSButton) {
-        Settings.shared.compactMode = sender.state == .on
-        onChange()
-    }
-
     @objc private func sizeModeChanged(_ sender: NSSegmentedControl) {
         guard MagicBarSizeMode.allCases.indices.contains(sender.selectedSegment) else { return }
         Settings.shared.sizeMode = MagicBarSizeMode.allCases[sender.selectedSegment]
+        onChange()
+    }
+
+    @objc private func resetLayout() {
+        Settings.shared.resetLayout()
         onChange()
     }
 

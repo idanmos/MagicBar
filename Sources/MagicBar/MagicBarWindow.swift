@@ -84,17 +84,15 @@ final class MagicBarWindow: NSPanel {
         menu.addItem(menuItem("Center All Bars", action: #selector(centerAllBars)))
         menu.addItem(NSMenuItem.separator())
         menu.addItem(sizeMenu())
+        menu.addItem(menuItem("Automatic Size", action: #selector(useProportionalSize)))
         menu.addItem(NSMenuItem.separator())
         menu.addItem(menuItem("Hide This Bar", action: #selector(hideThisBar)))
         menu.addItem(menuItem("Show All Hidden Bars", action: #selector(showAllHiddenBars)))
+        menu.addItem(menuItem("Reset Layout", action: #selector(resetLayout)))
         menu.addItem(NSMenuItem.separator())
         menu.addItem(menuItem(
             Settings.shared.showContextStrip ? "Hide Command Strip" : "Show Command Strip",
             action: #selector(toggleCommandStrip)
-        ))
-        menu.addItem(menuItem(
-            "Use Proportional Size",
-            action: #selector(useProportionalSize)
         ))
         return menu
     }
@@ -129,6 +127,11 @@ final class MagicBarWindow: NSPanel {
 
     @objc private func showAllHiddenBars() {
         Settings.shared.showAllDisplays()
+        onRequestRebuild()
+    }
+
+    @objc private func resetLayout() {
+        Settings.shared.resetLayout()
         onRequestRebuild()
     }
 

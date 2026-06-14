@@ -24,13 +24,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func installStatusItem() {
         let item = statusItem ?? NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        item.button?.title = "MagicBar"
+        if let image = NSImage(systemSymbolName: "dock.rectangle", accessibilityDescription: "MagicBar") {
+            image.isTemplate = true
+            item.button?.image = image
+            item.button?.title = ""
+        } else {
+            item.button?.title = "MagicBar"
+        }
 
         let menu = NSMenu()
         menu.addItem(NSMenuItem(title: "Preferences...", action: #selector(openPreferences), keyEquivalent: ","))
         menu.addItem(NSMenuItem(title: "Refresh Bars", action: #selector(refreshBars), keyEquivalent: "r"))
         menu.addItem(NSMenuItem(title: "Center All Bars", action: #selector(centerAllBars), keyEquivalent: "0"))
         menu.addItem(NSMenuItem(title: "Show Hidden Bars", action: #selector(showHiddenBars), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: "Reset Layout", action: #selector(resetLayout), keyEquivalent: ""))
         menu.addItem(NSMenuItem(title: "Request Accessibility Permission", action: #selector(requestAccessibilityPermission), keyEquivalent: ""))
         menu.addItem(NSMenuItem.separator())
         menu.addItem(NSMenuItem(
@@ -77,6 +84,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func centerAllBars() {
         Settings.shared.resetAllHorizontalPositions()
+        overlayController?.rebuild()
+    }
+
+    @objc private func resetLayout() {
+        Settings.shared.resetLayout()
+        installStatusItem()
         overlayController?.rebuild()
     }
 

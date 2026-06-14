@@ -15,7 +15,7 @@ enum MagicBarSizeMode: String, CaseIterable {
     var displayName: String {
         switch self {
         case .proportional:
-            return "Proportional"
+            return "Automatic"
         case .small:
             return "Small"
         case .medium:
@@ -85,6 +85,13 @@ final class Settings {
             defaults.set(newValue.rawValue, forKey: sizeModeKey)
             defaults.set(newValue == .small, forKey: compactModeKey)
         }
+    }
+
+    func resetLayout() {
+        resetAllHorizontalPositions()
+        showAllDisplays()
+        sizeMode = .proportional
+        showContextStrip = true
     }
 
     var pinnedAppBundleIDs: [String] {
