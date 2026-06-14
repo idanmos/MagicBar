@@ -16,6 +16,7 @@ final class Settings {
     private let compactModeKey = "compactMode"
     private let pinnedAppsKey = "pinnedApps"
     private let displayPositionPrefix = "displayPosition."
+    private let hiddenDisplayKeysKey = "hiddenDisplayKeys"
 
     var showOnPrimaryScreen: Bool {
         get { defaults.bool(forKey: showOnPrimaryScreenKey) }
@@ -65,5 +66,28 @@ final class Settings {
 
     func setHorizontalPosition(_ position: MagicBarHorizontalPosition, for displayKey: String) {
         defaults.set(position.rawValue, forKey: displayPositionPrefix + displayKey)
+    }
+
+    var hiddenDisplayKeys: Set<String> {
+        get { Set(defaults.stringArray(forKey: hiddenDisplayKeysKey) ?? []) }
+        set { defaults.set(Array(newValue), forKey: hiddenDisplayKeysKey) }
+    }
+
+    func isDisplayHidden(_ displayKey: String) -> Bool {
+        hiddenDisplayKeys.contains(displayKey)
+    }
+
+    func setDisplay(_ displayKey: String, hidden: Bool) {
+        var keys = hiddenDisplayKeys
+        if hidden {
+            keys.insert(displayKey)
+        } else {
+            keys.remove(displayKey)
+        }
+        hiddenDisplayKeys = keys
+    }
+
+    func showAllDisplays() {
+        hiddenDisplayKeys = []
     }
 }

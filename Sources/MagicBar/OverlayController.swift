@@ -20,12 +20,16 @@ final class OverlayController {
         windows.removeAll()
 
         let primaryScreen = NSScreen.screens.first
-        let targetScreens = NSScreen.screens.enumerated().filter { _, screen in
-            Settings.shared.showOnPrimaryScreen || screen != primaryScreen
+        let targetScreens = NSScreen.screens.enumerated().filter { index, screen in
+            let displayKey = MagicBarWindow.displayKey(for: screen, displayIndex: index + 1)
+            return (Settings.shared.showOnPrimaryScreen || screen != primaryScreen)
+                && !Settings.shared.isDisplayHidden(displayKey)
         }
 
         windows = targetScreens.map { index, screen in
-            let window = MagicBarWindow(screen: screen, displayIndex: index + 1)
+            let window = MagicBarWindow(screen: screen, displayIndex: index + 1) { [weak self] in
+                self?.rebuild()
+            }
             window.orderFrontRegardless()
             return window
         }

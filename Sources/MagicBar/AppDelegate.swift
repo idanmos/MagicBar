@@ -28,6 +28,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let menu = NSMenu()
         menu.addItem(NSMenuItem(title: "Preferences...", action: #selector(openPreferences), keyEquivalent: ","))
         menu.addItem(NSMenuItem(title: "Refresh Bars", action: #selector(refreshBars), keyEquivalent: "r"))
+        menu.addItem(NSMenuItem(title: "Show Hidden Bars", action: #selector(showHiddenBars), keyEquivalent: ""))
         menu.addItem(NSMenuItem(title: "Request Accessibility Permission", action: #selector(requestAccessibilityPermission), keyEquivalent: ""))
         menu.addItem(NSMenuItem.separator())
         menu.addItem(NSMenuItem(
@@ -64,6 +65,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func refreshBars() {
+        overlayController?.rebuild()
+    }
+
+    @objc private func showHiddenBars() {
+        Settings.shared.showAllDisplays()
         overlayController?.rebuild()
     }
 
