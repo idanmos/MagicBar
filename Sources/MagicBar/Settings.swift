@@ -57,6 +57,7 @@ final class Settings {
     static let shared = Settings()
 
     private let defaults = UserDefaults.standard
+    private let profileStore = DisplayProfileStore.shared
     private let showOnPrimaryScreenKey = "showOnPrimaryScreen"
     private let showContextStripKey = "showContextStrip"
     private let compactModeKey = "compactMode"
@@ -142,36 +143,49 @@ final class Settings {
     }
 
     func migrateDisplayIdentities(for screens: [NSScreen]) {
-        var hiddenKeys = hiddenDisplayKeys
-        var didChangeHiddenKeys = false
+        let hiddenKeys = hiddenDisplayKeys
 
         for (index, screen) in screens.enumerated() {
+            let displayIndex = index + 1
             let identity = DisplayIdentity.resolve(for: screen, displayIndex: index + 1)
-            guard identity.key != identity.legacyKey else { continue }
-
-            migrateDisplayValue(prefix: displayPinnedAppsPrefix, from: identity.legacyKey, to: identity.key)
-            migrateDisplayValue(prefix: displayPositionPrefix, from: identity.legacyKey, to: identity.key)
-            migrateDisplayValue(prefix: displaySizeModePrefix, from: identity.legacyKey, to: identity.key)
-            migrateDisplayValue(prefix: displayTouchBarPrefix, from: identity.legacyKey, to: identity.key)
-
-            if hiddenKeys.contains(identity.legacyKey) {
-                hiddenKeys.remove(identity.legacyKey)
-                hiddenKeys.insert(identity.key)
-                didChangeHiddenKeys = true
-            }
+            let profile = displayProfile(for: identity.key, displayName: displayName(for: screen, displayIndex: displayIndex))
+            importLegacyDefaultsIfNeeded(
+                into: profile,
+                keys: [identity.key, identity.legacyKey],
+                hiddenKeys: hiddenKeys
+            )
         }
 
-        if didChangeHiddenKeys {
-            self.hiddenDisplayKeys = hiddenKeys
-        }
+        hiddenDisplayKeys = []
     }
 
-    private func migrateDisplayValue(prefix: String, from legacyDisplayKey: String, to displayKey: String) {
-        let oldKey = prefix + legacyDisplayKey
-        let newKey = prefix + displayKey
+    private func importLegacyDefaultsIfNeeded(into profile: DisplayProfile, keys: [String], hiddenKeys: Set<String>) {
+        guard !profile.didImportLegacyDefaults else { return }
 
-        guard defaults.object(forKey: newKey) == nil, let oldValue = defaults.object(forKey: oldKey) else { return }
-        persist(oldValue, forKey: newKey)
+        let uniqueKeys = Array(Set(keys))
+
+        if let values = firstLegacyStringArray(prefix: displayPinnedAppsPrefix, keys: uniqueKeys), !values.isEmpty {
+            profile.pinnedAppBundleIDs = sanitizedBundleIDs(values)
+        }
+
+        if let value = firstLegacyString(prefix: displayPositionPrefix, keys: uniqueKeys) {
+            profile.horizontalPositionRawValue = value
+        }
+
+        if let value = firstLegacyString(prefix: displaySizeModePrefix, keys: uniqueKeys) {
+            profile.sizeModeRawValue = value
+        }
+
+        if let value = firstLegacyBool(prefix: displayTouchBarPrefix, keys: uniqueKeys) {
+            profile.touchBarVisible = value
+        }
+
+        if uniqueKeys.contains(where: hiddenKeys.contains) {
+            profile.isHidden = true
+        }
+
+        profile.didImportLegacyDefaults = true
+        profileStore.save()
     }
 
     private var defaultPinnedAppBundleIDs: [String] {
@@ -194,19 +208,19 @@ final class Settings {
     }
 
     func pinnedAppBundleIDs(for displayKey: String) -> [String] {
-        guard let values = defaults.stringArray(forKey: displayPinnedAppsPrefix + displayKey), !values.isEmpty else {
-            return defaultPinnedAppBundleIDs
-        }
-
-        return values
+        displayProfile(for: displayKey).pinnedAppBundleIDs
     }
 
     func setPinnedAppBundleIDs(_ bundleIDs: [String], for displayKey: String) {
-        persist(sanitizedBundleIDs(bundleIDs), forKey: displayPinnedAppsPrefix + displayKey)
+        let profile = displayProfile(for: displayKey)
+        profile.pinnedAppBundleIDs = sanitizedBundleIDs(bundleIDs)
+        profileStore.save()
     }
 
     func resetPinnedApps(for displayKey: String) {
-        removeValue(forKey: displayPinnedAppsPrefix + displayKey)
+        let profile = displayProfile(for: displayKey)
+        profile.pinnedAppBundleIDs = defaultPinnedAppBundleIDs
+        profileStore.save()
     }
 
     func resetPinnedApps() {
@@ -268,7 +282,7 @@ final class Settings {
 
     func horizontalPosition(for displayKey: String) -> MagicBarHorizontalPosition {
         guard
-            let value = defaults.string(forKey: displayPositionPrefix + displayKey),
+            let value = displayProfile(for: displayKey).horizontalPositionRawValue,
             let position = MagicBarHorizontalPosition(rawValue: value)
         else {
             return .center
@@ -278,16 +292,20 @@ final class Settings {
     }
 
     func setHorizontalPosition(_ position: MagicBarHorizontalPosition, for displayKey: String) {
-        persist(position.rawValue, forKey: displayPositionPrefix + displayKey)
+        let profile = displayProfile(for: displayKey)
+        profile.horizontalPositionRawValue = position.rawValue
+        profileStore.save()
     }
 
     func resetHorizontalPosition(for displayKey: String) {
-        removeValue(forKey: displayPositionPrefix + displayKey)
+        let profile = displayProfile(for: displayKey)
+        profile.horizontalPositionRawValue = nil
+        profileStore.save()
     }
 
     func sizeMode(for displayKey: String) -> MagicBarSizeMode {
         guard
-            let value = defaults.string(forKey: displaySizeModePrefix + displayKey),
+            let value = displayProfile(for: displayKey).sizeModeRawValue,
             let mode = MagicBarSizeMode(rawValue: value)
         else {
             return sizeMode
@@ -297,27 +315,34 @@ final class Settings {
     }
 
     func setSizeMode(_ mode: MagicBarSizeMode, for displayKey: String) {
-        persist(mode.rawValue, forKey: displaySizeModePrefix + displayKey)
+        let profile = displayProfile(for: displayKey)
+        profile.sizeModeRawValue = mode.rawValue
+        profileStore.save()
     }
 
     func resetSizeMode(for displayKey: String) {
-        removeValue(forKey: displaySizeModePrefix + displayKey)
+        let profile = displayProfile(for: displayKey)
+        profile.sizeModeRawValue = nil
+        profileStore.save()
     }
 
     func isTouchBarVisible(for displayKey: String) -> Bool {
-        let key = displayTouchBarPrefix + displayKey
-        guard defaults.object(forKey: key) != nil else {
+        guard let value = displayProfile(for: displayKey).touchBarVisible else {
             return showContextStrip
         }
-        return defaults.bool(forKey: key)
+        return value
     }
 
     func setTouchBarVisible(_ visible: Bool, for displayKey: String) {
-        persist(visible, forKey: displayTouchBarPrefix + displayKey)
+        let profile = displayProfile(for: displayKey)
+        profile.touchBarVisible = visible
+        profileStore.save()
     }
 
     func resetTouchBarVisibility(for displayKey: String) {
-        removeValue(forKey: displayTouchBarPrefix + displayKey)
+        let profile = displayProfile(for: displayKey)
+        profile.touchBarVisible = nil
+        profileStore.save()
     }
 
     func resetDisplayLayout(for displayKey: String) {
@@ -329,24 +354,44 @@ final class Settings {
     }
 
     func resetAllHorizontalPositions() {
+        for profile in profileStore.allProfiles() {
+            profile.horizontalPositionRawValue = nil
+        }
+        profileStore.save()
+
         for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(displayPositionPrefix) {
             removeValue(forKey: key)
         }
     }
 
     func resetAllDisplaySizeModes() {
+        for profile in profileStore.allProfiles() {
+            profile.sizeModeRawValue = nil
+        }
+        profileStore.save()
+
         for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(displaySizeModePrefix) {
             removeValue(forKey: key)
         }
     }
 
     func resetAllDisplayTouchBarVisibility() {
+        for profile in profileStore.allProfiles() {
+            profile.touchBarVisible = nil
+        }
+        profileStore.save()
+
         for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(displayTouchBarPrefix) {
             removeValue(forKey: key)
         }
     }
 
     func resetAllDisplayPinnedApps() {
+        for profile in profileStore.allProfiles() {
+            profile.pinnedAppBundleIDs = defaultPinnedAppBundleIDs
+        }
+        profileStore.save()
+
         for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(displayPinnedAppsPrefix) {
             removeValue(forKey: key)
         }
@@ -370,21 +415,63 @@ final class Settings {
     }
 
     func isDisplayHidden(_ displayKey: String) -> Bool {
-        hiddenDisplayKeys.contains(displayKey)
+        displayProfile(for: displayKey).isHidden
     }
 
     func setDisplay(_ displayKey: String, hidden: Bool) {
-        var keys = hiddenDisplayKeys
-        if hidden {
-            keys.insert(displayKey)
-        } else {
-            keys.remove(displayKey)
-        }
-        hiddenDisplayKeys = keys
+        let profile = displayProfile(for: displayKey)
+        profile.isHidden = hidden
+        profileStore.save()
     }
 
     func showAllDisplays() {
+        for profile in profileStore.allProfiles() {
+            profile.isHidden = false
+        }
+        profileStore.save()
         hiddenDisplayKeys = []
+    }
+
+    private func displayProfile(for displayKey: String, displayName: String = "") -> DisplayProfile {
+        profileStore.profile(
+            for: displayKey,
+            defaultPinnedApps: defaultPinnedAppBundleIDs,
+            displayName: displayName
+        )
+    }
+
+    private func firstLegacyStringArray(prefix: String, keys: [String]) -> [String]? {
+        for key in keys {
+            if let value = defaults.stringArray(forKey: prefix + key), !value.isEmpty {
+                return value
+            }
+        }
+        return nil
+    }
+
+    private func firstLegacyString(prefix: String, keys: [String]) -> String? {
+        for key in keys {
+            if let value = defaults.string(forKey: prefix + key), !value.isEmpty {
+                return value
+            }
+        }
+        return nil
+    }
+
+    private func firstLegacyBool(prefix: String, keys: [String]) -> Bool? {
+        for key in keys {
+            let defaultsKey = prefix + key
+            if defaults.object(forKey: defaultsKey) != nil {
+                return defaults.bool(forKey: defaultsKey)
+            }
+        }
+        return nil
+    }
+
+    private func displayName(for screen: NSScreen, displayIndex: Int) -> String {
+        let size = screen.frame.size
+        let role = screen == NSScreen.screens.first ? "Primary" : "Display \(displayIndex)"
+        return "\(role) - \(Int(size.width)) x \(Int(size.height))"
     }
 
     func metrics(for visibleFrame: CGRect, displayKey: String, showsTouchBar: Bool) -> MagicBarMetrics {
