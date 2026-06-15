@@ -3,11 +3,13 @@ import AppKit
 @MainActor
 final class PreferencesWindowController: NSWindowController {
     private enum Colors {
-        static let window = NSColor(calibratedWhite: 0.115, alpha: 1)
-        static let sidebar = NSColor(calibratedWhite: 0.085, alpha: 1)
-        static let group = NSColor(calibratedWhite: 0.155, alpha: 1)
-        static let separator = NSColor.white.withAlphaComponent(0.055)
-        static let secondaryText = NSColor.white.withAlphaComponent(0.58)
+        static let window = NSColor(calibratedWhite: 0.13, alpha: 1)
+        static let sidebar = NSColor(calibratedWhite: 0.095, alpha: 1)
+        static let group = NSColor(calibratedWhite: 0.18, alpha: 1)
+        static let selected = NSColor.controlAccentColor.withAlphaComponent(0.92)
+        static let selectedSoft = NSColor.controlAccentColor.withAlphaComponent(0.18)
+        static let separator = NSColor.white.withAlphaComponent(0.07)
+        static let secondaryText = NSColor.white.withAlphaComponent(0.62)
         static let tertiaryText = NSColor.white.withAlphaComponent(0.42)
     }
 
@@ -74,10 +76,10 @@ final class PreferencesWindowController: NSWindowController {
     private let pinnedField = NSTextField()
     private let pinnedPopup = NSPopUpButton()
     private let appsDisplayPopup = NSPopUpButton()
-    private let languagePopup = NSPopUpButton()
     private let contentContainer = NSView()
     private let sidebarContainer = NSView()
     private let contentTitle = NSTextField(labelWithString: "")
+    private let contentSubtitle = NSTextField(labelWithString: "")
     private let sidebarStack = NSStackView()
     private var selectedPane: Pane = .general
     private var selectedAppsDisplayKey: String?
@@ -218,11 +220,18 @@ final class PreferencesWindowController: NSWindowController {
         shell.layer?.backgroundColor = Colors.window.cgColor
         shell.translatesAutoresizingMaskIntoConstraints = false
 
-        contentTitle.font = .systemFont(ofSize: 22, weight: .bold)
+        contentTitle.font = .systemFont(ofSize: 26, weight: .bold)
         contentTitle.textColor = .labelColor
         contentTitle.alignment = .natural
         contentTitle.translatesAutoresizingMaskIntoConstraints = false
         contentTitle.setContentHuggingPriority(.defaultLow, for: .horizontal)
+
+        contentSubtitle.font = .systemFont(ofSize: 14, weight: .medium)
+        contentSubtitle.textColor = Colors.secondaryText
+        contentSubtitle.alignment = .natural
+        contentSubtitle.lineBreakMode = .byWordWrapping
+        contentSubtitle.maximumNumberOfLines = 2
+        contentSubtitle.translatesAutoresizingMaskIntoConstraints = false
 
         let scrollView = NSScrollView()
         scrollView.hasVerticalScroller = true
@@ -236,16 +245,21 @@ final class PreferencesWindowController: NSWindowController {
         contentContainer.heightAnchor.constraint(greaterThanOrEqualTo: scrollView.contentView.heightAnchor).isActive = true
 
         shell.addSubview(contentTitle)
+        shell.addSubview(contentSubtitle)
         shell.addSubview(scrollView)
 
         NSLayoutConstraint.activate([
             contentTitle.leadingAnchor.constraint(equalTo: shell.leadingAnchor, constant: 32),
-            contentTitle.topAnchor.constraint(equalTo: shell.topAnchor, constant: 38),
+            contentTitle.topAnchor.constraint(equalTo: shell.topAnchor, constant: 34),
             contentTitle.trailingAnchor.constraint(equalTo: shell.trailingAnchor, constant: -32),
+
+            contentSubtitle.leadingAnchor.constraint(equalTo: contentTitle.leadingAnchor),
+            contentSubtitle.trailingAnchor.constraint(equalTo: contentTitle.trailingAnchor),
+            contentSubtitle.topAnchor.constraint(equalTo: contentTitle.bottomAnchor, constant: 5),
 
             scrollView.leadingAnchor.constraint(equalTo: shell.leadingAnchor, constant: 32),
             scrollView.trailingAnchor.constraint(equalTo: shell.trailingAnchor),
-            scrollView.topAnchor.constraint(equalTo: contentTitle.bottomAnchor, constant: 28),
+            scrollView.topAnchor.constraint(equalTo: contentSubtitle.bottomAnchor, constant: 24),
             scrollView.bottomAnchor.constraint(equalTo: shell.bottomAnchor)
         ])
 
@@ -273,13 +287,13 @@ final class PreferencesWindowController: NSWindowController {
                 button.alphaValue = 0.72
             }
             button.wantsLayer = true
-            button.layer?.cornerRadius = 10
+            button.layer?.cornerRadius = 9
             button.layer?.backgroundColor = item.pane == selectedPane
-                ? NSColor.white.withAlphaComponent(0.16).cgColor
+                ? NSColor.white.withAlphaComponent(0.18).cgColor
                 : NSColor.clear.cgColor
             button.translatesAutoresizingMaskIntoConstraints = false
             button.widthAnchor.constraint(equalToConstant: 232).isActive = true
-            button.heightAnchor.constraint(equalToConstant: 44).isActive = true
+            button.heightAnchor.constraint(equalToConstant: 40).isActive = true
 
             if let pane = item.pane {
                 sidebarButtons[pane] = button
@@ -291,11 +305,12 @@ final class PreferencesWindowController: NSWindowController {
     private func rebuildContent() {
         contentContainer.subviews.forEach { $0.removeFromSuperview() }
         contentTitle.stringValue = selectedPane.displayName
+        contentSubtitle.stringValue = selectedPane.subtitle
 
         let root = NSStackView()
         root.orientation = .vertical
         root.alignment = .leading
-        root.spacing = 14
+        root.spacing = 16
         root.edgeInsets = NSEdgeInsets(top: 0, left: 0, bottom: 32, right: 32)
         root.translatesAutoresizingMaskIntoConstraints = false
         root.setContentHuggingPriority(.required, for: .vertical)
@@ -333,10 +348,8 @@ final class PreferencesWindowController: NSWindowController {
                 pinnedEditor()
             ]))
         case .language:
-            root.addArrangedSubview(description(selectedPane.subtitle))
-            root.addArrangedSubview(group([
-                languagePicker()
-            ]))
+            root.addArrangedSubview(languageSummary())
+            root.addArrangedSubview(group(languageRows()))
         case .permissions:
             root.addArrangedSubview(group([
                 accessibilityPermissionRow()
@@ -352,7 +365,7 @@ final class PreferencesWindowController: NSWindowController {
         stack.edgeInsets = NSEdgeInsets(top: 0, left: 18, bottom: 0, right: 18)
         stack.translatesAutoresizingMaskIntoConstraints = false
         stack.wantsLayer = true
-        stack.layer?.cornerRadius = 18
+        stack.layer?.cornerRadius = 14
         stack.layer?.backgroundColor = Colors.group.cgColor
         stack.setContentHuggingPriority(.required, for: .vertical)
         stack.setContentCompressionResistancePriority(.required, for: .vertical)
@@ -445,24 +458,6 @@ final class PreferencesWindowController: NSWindowController {
         refreshAppsDisplayPopup()
         appsDisplayPopup.widthAnchor.constraint(equalToConstant: 280).isActive = true
         return row(title: L10n.text("Configure bar"), trailing: appsDisplayPopup)
-    }
-
-    private func languagePicker() -> NSView {
-        languagePopup.removeAllItems()
-
-        for language in MagicBarLanguage.allCases {
-            languagePopup.addItem(withTitle: language.displayName)
-            languagePopup.lastItem?.representedObject = language.rawValue
-        }
-
-        if let index = MagicBarLanguage.allCases.firstIndex(of: Settings.shared.language) {
-            languagePopup.selectItem(at: index)
-        }
-
-        languagePopup.target = self
-        languagePopup.action = #selector(languageChanged(_:))
-        languagePopup.widthAnchor.constraint(equalToConstant: 280).isActive = true
-        return row(title: L10n.text("App language"), trailing: languagePopup)
     }
 
     private func pinnedControls() -> NSView {
@@ -570,6 +565,111 @@ final class PreferencesWindowController: NSWindowController {
         return row
     }
 
+    private func languageSummary() -> NSView {
+        let card = NSStackView()
+        card.orientation = .horizontal
+        card.alignment = .centerY
+        card.spacing = 14
+        card.edgeInsets = NSEdgeInsets(top: 18, left: 18, bottom: 18, right: 18)
+        card.wantsLayer = true
+        card.layer?.cornerRadius = 14
+        card.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.055).cgColor
+        card.translatesAutoresizingMaskIntoConstraints = false
+
+        let badge = iconBadge(symbolName: "globe", color: .systemTeal, size: 38, symbolPointSize: 20)
+
+        let labels = NSStackView()
+        labels.orientation = .vertical
+        labels.alignment = .leading
+        labels.spacing = 3
+
+        let title = NSTextField(labelWithString: L10n.text("App language"))
+        title.font = .systemFont(ofSize: 16, weight: .semibold)
+        title.textColor = .labelColor
+
+        let subtitle = NSTextField(labelWithString: L10n.text("Choose how MagicBar labels menus, settings, and bar controls."))
+        subtitle.font = .systemFont(ofSize: 13, weight: .medium)
+        subtitle.textColor = Colors.secondaryText
+        subtitle.maximumNumberOfLines = 2
+        subtitle.lineBreakMode = .byWordWrapping
+
+        labels.addArrangedSubview(title)
+        labels.addArrangedSubview(subtitle)
+
+        card.addArrangedSubview(badge)
+        card.addArrangedSubview(labels)
+        card.widthAnchor.constraint(equalToConstant: 720).isActive = true
+        return card
+    }
+
+    private func languageRows() -> [NSView] {
+        MagicBarLanguage.allCases.map { languageOptionRow($0) }
+    }
+
+    private func languageOptionRow(_ language: MagicBarLanguage) -> NSView {
+        let selected = Settings.shared.language == language
+        let button = NSButton(title: "", target: self, action: #selector(languageRowSelected(_:)))
+        button.identifier = NSUserInterfaceItemIdentifier(language.rawValue)
+        button.isBordered = false
+        button.bezelStyle = .regularSquare
+        button.wantsLayer = true
+        button.layer?.cornerRadius = 10
+        button.layer?.backgroundColor = selected ? Colors.selectedSoft.cgColor : NSColor.clear.cgColor
+        button.translatesAutoresizingMaskIntoConstraints = false
+
+        let icon = iconBadge(
+            symbolName: language.symbolName,
+            color: selected ? .controlAccentColor : NSColor.white.withAlphaComponent(0.18),
+            size: 32,
+            symbolPointSize: 16
+        )
+
+        let labels = NSStackView()
+        labels.orientation = .vertical
+        labels.alignment = .leading
+        labels.spacing = 2
+        labels.translatesAutoresizingMaskIntoConstraints = false
+
+        let title = NSTextField(labelWithString: language.displayName)
+        title.font = .systemFont(ofSize: 15, weight: .semibold)
+        title.textColor = .labelColor
+
+        let detail = NSTextField(labelWithString: language.detailName)
+        detail.font = .systemFont(ofSize: 12, weight: .medium)
+        detail.textColor = Colors.secondaryText
+
+        labels.addArrangedSubview(title)
+        labels.addArrangedSubview(detail)
+
+        let check = NSImageView(image: NSImage(systemSymbolName: selected ? "checkmark.circle.fill" : "circle", accessibilityDescription: nil) ?? NSImage())
+        check.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 17, weight: .semibold)
+        check.contentTintColor = selected ? .controlAccentColor : Colors.tertiaryText
+        check.translatesAutoresizingMaskIntoConstraints = false
+
+        button.addSubview(icon)
+        button.addSubview(labels)
+        button.addSubview(check)
+
+        NSLayoutConstraint.activate([
+            button.widthAnchor.constraint(equalToConstant: 684),
+            button.heightAnchor.constraint(equalToConstant: 58),
+
+            icon.leadingAnchor.constraint(equalTo: button.leadingAnchor, constant: 0),
+            icon.centerYAnchor.constraint(equalTo: button.centerYAnchor),
+
+            labels.leadingAnchor.constraint(equalTo: icon.trailingAnchor, constant: 12),
+            labels.centerYAnchor.constraint(equalTo: button.centerYAnchor),
+            labels.trailingAnchor.constraint(lessThanOrEqualTo: check.leadingAnchor, constant: -12),
+
+            check.trailingAnchor.constraint(equalTo: button.trailingAnchor),
+            check.centerYAnchor.constraint(equalTo: button.centerYAnchor),
+            check.widthAnchor.constraint(equalToConstant: 22),
+            check.heightAnchor.constraint(equalToConstant: 22)
+        ])
+
+        return button
+    }
+
     private func hairline() -> NSView {
         let line = NSView()
         line.wantsLayer = true
@@ -628,9 +728,9 @@ final class PreferencesWindowController: NSWindowController {
         rebuildContent()
     }
 
-    @objc private func languageChanged(_ sender: NSPopUpButton) {
+    @objc private func languageRowSelected(_ sender: NSButton) {
         guard
-            let value = sender.selectedItem?.representedObject as? String,
+            let value = sender.identifier?.rawValue,
             let language = MagicBarLanguage(rawValue: value)
         else { return }
 
