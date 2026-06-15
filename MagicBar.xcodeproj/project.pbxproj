@@ -147,8 +147,19 @@
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
-				en,
 				Base,
+				en,
+				he,
+				es,
+				fr,
+				de,
+				it,
+				pt,
+				ar,
+				ru,
+				ja,
+				ko,
+				zh,
 			);
 			mainGroup = 010000000000000000000301;
 			minimizedProjectReferenceProxies = 1;
