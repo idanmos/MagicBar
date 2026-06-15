@@ -76,6 +76,7 @@ final class PreferencesWindowController: NSWindowController {
     private let appsDisplayPopup = NSPopUpButton()
     private let languagePopup = NSPopUpButton()
     private let contentContainer = NSView()
+    private let sidebarContainer = NSView()
     private let contentTitle = NSTextField(labelWithString: "")
     private let sidebarStack = NSStackView()
     private var selectedPane: Pane = .general
@@ -156,17 +157,18 @@ final class PreferencesWindowController: NSWindowController {
 
         sidebarStack.orientation = .vertical
         sidebarStack.alignment = .leading
-        sidebarStack.spacing = 5
-        sidebarStack.edgeInsets = NSEdgeInsets(top: 96, left: 18, bottom: 24, right: 18)
+        sidebarStack.spacing = 6
         sidebarStack.translatesAutoresizingMaskIntoConstraints = false
 
         let scrollView = NSScrollView()
         scrollView.drawsBackground = false
         scrollView.hasVerticalScroller = true
         scrollView.autohidesScrollers = true
-        scrollView.documentView = sidebarStack
         scrollView.translatesAutoresizingMaskIntoConstraints = false
 
+        sidebarContainer.translatesAutoresizingMaskIntoConstraints = false
+        sidebarContainer.addSubview(sidebarStack)
+        scrollView.documentView = sidebarContainer
         sidebar.addSubview(scrollView)
 
         NSLayoutConstraint.activate([
@@ -174,7 +176,12 @@ final class PreferencesWindowController: NSWindowController {
             scrollView.trailingAnchor.constraint(equalTo: sidebar.trailingAnchor),
             scrollView.topAnchor.constraint(equalTo: sidebar.topAnchor),
             scrollView.bottomAnchor.constraint(equalTo: sidebar.bottomAnchor),
-            sidebarStack.widthAnchor.constraint(equalTo: scrollView.contentView.widthAnchor)
+            sidebarContainer.widthAnchor.constraint(equalTo: scrollView.contentView.widthAnchor),
+            sidebarContainer.heightAnchor.constraint(greaterThanOrEqualTo: scrollView.contentView.heightAnchor),
+            sidebarStack.leadingAnchor.constraint(equalTo: sidebarContainer.leadingAnchor, constant: 20),
+            sidebarStack.trailingAnchor.constraint(equalTo: sidebarContainer.trailingAnchor, constant: -20),
+            sidebarStack.topAnchor.constraint(equalTo: sidebarContainer.topAnchor, constant: 104),
+            sidebarStack.bottomAnchor.constraint(lessThanOrEqualTo: sidebarContainer.bottomAnchor, constant: -24)
         ])
 
         return sidebar
@@ -216,6 +223,7 @@ final class PreferencesWindowController: NSWindowController {
 
         contentTitle.font = .systemFont(ofSize: 22, weight: .bold)
         contentTitle.textColor = .labelColor
+        contentTitle.alignment = .natural
         contentTitle.translatesAutoresizingMaskIntoConstraints = false
         contentTitle.setContentHuggingPriority(.defaultLow, for: .horizontal)
 
@@ -311,7 +319,7 @@ final class PreferencesWindowController: NSWindowController {
             button.image = image
             button.imagePosition = .imageLeading
             button.contentTintColor = .labelColor
-            button.font = .systemFont(ofSize: 18, weight: .semibold)
+            button.font = .systemFont(ofSize: 17, weight: .semibold)
             button.isEnabled = item.pane != nil
             if item.pane == nil {
                 button.alphaValue = 0.72
@@ -323,7 +331,7 @@ final class PreferencesWindowController: NSWindowController {
                 : NSColor.clear.cgColor
             button.translatesAutoresizingMaskIntoConstraints = false
             button.widthAnchor.constraint(equalToConstant: 232).isActive = true
-            button.heightAnchor.constraint(equalToConstant: 48).isActive = true
+            button.heightAnchor.constraint(equalToConstant: 44).isActive = true
 
             if let pane = item.pane {
                 sidebarButtons[pane] = button
@@ -339,16 +347,17 @@ final class PreferencesWindowController: NSWindowController {
         let root = NSStackView()
         root.orientation = .vertical
         root.alignment = .leading
-        root.spacing = 20
+        root.spacing = 14
         root.edgeInsets = NSEdgeInsets(top: 0, left: 0, bottom: 32, right: 32)
         root.translatesAutoresizingMaskIntoConstraints = false
+        root.setContentHuggingPriority(.required, for: .vertical)
 
         contentContainer.addSubview(root)
         NSLayoutConstraint.activate([
             root.leadingAnchor.constraint(equalTo: contentContainer.leadingAnchor),
             root.trailingAnchor.constraint(equalTo: contentContainer.trailingAnchor),
             root.topAnchor.constraint(equalTo: contentContainer.topAnchor),
-            root.bottomAnchor.constraint(equalTo: contentContainer.bottomAnchor)
+            root.bottomAnchor.constraint(lessThanOrEqualTo: contentContainer.bottomAnchor)
         ])
 
         switch selectedPane {
@@ -397,6 +406,8 @@ final class PreferencesWindowController: NSWindowController {
         stack.wantsLayer = true
         stack.layer?.cornerRadius = 18
         stack.layer?.backgroundColor = Colors.group.cgColor
+        stack.setContentHuggingPriority(.required, for: .vertical)
+        stack.setContentCompressionResistancePriority(.required, for: .vertical)
 
         for (index, row) in rows.enumerated() {
             stack.addArrangedSubview(row)
@@ -421,9 +432,12 @@ final class PreferencesWindowController: NSWindowController {
     }
 
     private func checkboxRow(title: String, isOn: Bool, action: Selector, identifier: String? = nil) -> NSView {
-        let checkbox = checkbox(title: "", isOn: isOn, action: action)
-        checkbox.identifier = identifier.map { NSUserInterfaceItemIdentifier($0) }
-        return row(title: title, trailing: checkbox)
+        let switchControl = NSSwitch()
+        switchControl.state = isOn ? .on : .off
+        switchControl.target = self
+        switchControl.action = action
+        switchControl.identifier = identifier.map { NSUserInterfaceItemIdentifier($0) }
+        return row(title: title, trailing: switchControl)
     }
 
     private func pickerRow(title: String, labels: [String], selected: Int, action: Selector, identifier: String? = nil) -> NSView {
@@ -593,12 +607,6 @@ final class PreferencesWindowController: NSWindowController {
         return field
     }
 
-    private func checkbox(title: String, isOn: Bool, action: Selector) -> NSButton {
-        let checkbox = NSButton(checkboxWithTitle: title, target: self, action: action)
-        checkbox.state = isOn ? .on : .off
-        return checkbox
-    }
-
     private func button(_ title: String, action: Selector) -> NSButton {
         let button = NSButton(title: title, target: self, action: action)
         button.bezelStyle = .rounded
@@ -641,14 +649,14 @@ final class PreferencesWindowController: NSWindowController {
         rebuildContent()
     }
 
-    @objc private func togglePrimaryDisplay(_ sender: NSButton) {
-        Settings.shared.showOnPrimaryScreen = sender.state == .on
+    @objc private func togglePrimaryDisplay(_ sender: NSControl) {
+        Settings.shared.showOnPrimaryScreen = sender.intValue == NSControl.StateValue.on.rawValue
         onChange()
         rebuildContent()
     }
 
-    @objc private func toggleDefaultTouchBar(_ sender: NSButton) {
-        Settings.shared.showContextStrip = sender.state == .on
+    @objc private func toggleDefaultTouchBar(_ sender: NSControl) {
+        Settings.shared.showContextStrip = sender.intValue == NSControl.StateValue.on.rawValue
         onChange()
         rebuildContent()
     }
@@ -684,15 +692,15 @@ final class PreferencesWindowController: NSWindowController {
         onChange()
     }
 
-    @objc private func displayShowChanged(_ sender: NSButton) {
+    @objc private func displayShowChanged(_ sender: NSControl) {
         guard let displayKey = sender.identifier?.rawValue else { return }
-        Settings.shared.setDisplay(displayKey, hidden: sender.state != .on)
+        Settings.shared.setDisplay(displayKey, hidden: sender.intValue != NSControl.StateValue.on.rawValue)
         onChange()
     }
 
-    @objc private func displayTouchBarChanged(_ sender: NSButton) {
+    @objc private func displayTouchBarChanged(_ sender: NSControl) {
         guard let displayKey = sender.identifier?.rawValue else { return }
-        Settings.shared.setTouchBarVisible(sender.state == .on, for: displayKey)
+        Settings.shared.setTouchBarVisible(sender.intValue == NSControl.StateValue.on.rawValue, for: displayKey)
         onChange()
         rebuildContent()
     }
