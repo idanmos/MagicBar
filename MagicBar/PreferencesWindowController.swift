@@ -218,9 +218,6 @@ final class PreferencesWindowController: NSWindowController {
         shell.layer?.backgroundColor = Colors.window.cgColor
         shell.translatesAutoresizingMaskIntoConstraints = false
 
-        let nav = navigationPill()
-        nav.translatesAutoresizingMaskIntoConstraints = false
-
         contentTitle.font = .systemFont(ofSize: 22, weight: .bold)
         contentTitle.textColor = .labelColor
         contentTitle.alignment = .natural
@@ -238,70 +235,21 @@ final class PreferencesWindowController: NSWindowController {
         contentContainer.widthAnchor.constraint(equalTo: scrollView.contentView.widthAnchor).isActive = true
         contentContainer.heightAnchor.constraint(greaterThanOrEqualTo: scrollView.contentView.heightAnchor).isActive = true
 
-        shell.addSubview(nav)
         shell.addSubview(contentTitle)
         shell.addSubview(scrollView)
 
         NSLayoutConstraint.activate([
-            nav.leadingAnchor.constraint(equalTo: shell.leadingAnchor, constant: 28),
-            nav.topAnchor.constraint(equalTo: shell.topAnchor, constant: 28),
-            nav.widthAnchor.constraint(equalToConstant: 96),
-            nav.heightAnchor.constraint(equalToConstant: 48),
-
-            contentTitle.leadingAnchor.constraint(equalTo: nav.trailingAnchor, constant: 24),
+            contentTitle.leadingAnchor.constraint(equalTo: shell.leadingAnchor, constant: 32),
+            contentTitle.topAnchor.constraint(equalTo: shell.topAnchor, constant: 38),
             contentTitle.trailingAnchor.constraint(equalTo: shell.trailingAnchor, constant: -32),
-            contentTitle.centerYAnchor.constraint(equalTo: nav.centerYAnchor),
 
             scrollView.leadingAnchor.constraint(equalTo: shell.leadingAnchor, constant: 32),
             scrollView.trailingAnchor.constraint(equalTo: shell.trailingAnchor),
-            scrollView.topAnchor.constraint(equalTo: nav.bottomAnchor, constant: 16),
+            scrollView.topAnchor.constraint(equalTo: contentTitle.bottomAnchor, constant: 28),
             scrollView.bottomAnchor.constraint(equalTo: shell.bottomAnchor)
         ])
 
         return shell
-    }
-
-    private func navigationPill() -> NSView {
-        let container = NSView()
-        container.wantsLayer = true
-        container.layer?.cornerRadius = 24
-        container.layer?.borderWidth = 1
-        container.layer?.borderColor = NSColor.white.withAlphaComponent(0.08).cgColor
-        container.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.055).cgColor
-
-        let back = NSImageView(image: NSImage(systemSymbolName: "chevron.left", accessibilityDescription: nil) ?? NSImage())
-        let forward = NSImageView(image: NSImage(systemSymbolName: "chevron.right", accessibilityDescription: nil) ?? NSImage())
-        [back, forward].forEach {
-            $0.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 24, weight: .semibold)
-            $0.contentTintColor = Colors.tertiaryText
-            $0.translatesAutoresizingMaskIntoConstraints = false
-            container.addSubview($0)
-        }
-
-        let divider = NSView()
-        divider.wantsLayer = true
-        divider.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.08).cgColor
-        divider.translatesAutoresizingMaskIntoConstraints = false
-        container.addSubview(divider)
-
-        NSLayoutConstraint.activate([
-            back.centerYAnchor.constraint(equalTo: container.centerYAnchor),
-            back.centerXAnchor.constraint(equalTo: container.leadingAnchor, constant: 30),
-            back.widthAnchor.constraint(equalToConstant: 22),
-            back.heightAnchor.constraint(equalToConstant: 28),
-
-            divider.centerXAnchor.constraint(equalTo: container.centerXAnchor),
-            divider.centerYAnchor.constraint(equalTo: container.centerYAnchor),
-            divider.widthAnchor.constraint(equalToConstant: 1),
-            divider.heightAnchor.constraint(equalToConstant: 28),
-
-            forward.centerYAnchor.constraint(equalTo: container.centerYAnchor),
-            forward.centerXAnchor.constraint(equalTo: container.trailingAnchor, constant: -30),
-            forward.widthAnchor.constraint(equalToConstant: 22),
-            forward.heightAnchor.constraint(equalToConstant: 28)
-        ])
-
-        return container
     }
 
     private func rebuildSidebar() {
