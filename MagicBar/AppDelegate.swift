@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var preferencesWindowController: PreferencesWindowController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        StringCatalogReferences.register()
         NSApp.setActivationPolicy(.accessory)
         Settings.shared.migrateToVisibleFrameCenteredPlacementIfNeeded()
         Settings.shared.migrateToPhysicalFrameCenteredPlacementIfNeeded()

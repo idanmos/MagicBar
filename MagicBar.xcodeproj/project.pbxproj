@@ -25,6 +25,7 @@
 		010000000000000000000110 /* MagicBarIcon.png in Resources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000010 /* MagicBarIcon.png */; };
 		010000000000000000000111 /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000013 /* L10n.swift */; };
 		010000000000000000000112 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000014 /* Localizable.xcstrings */; };
+		010000000000000000000113 /* StringCatalogReferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000015 /* StringCatalogReferences.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -48,6 +49,7 @@
 		010000000000000000000012 /* MagicBar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MagicBar.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		010000000000000000000013 /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
 		010000000000000000000014 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		010000000000000000000015 /* StringCatalogReferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StringCatalogReferences.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -86,6 +88,7 @@
 				010000000000000000000009 /* OverlayController.swift */,
 				01000000000000000000000A /* PreferencesWindowController.swift */,
 				01000000000000000000000B /* Settings.swift */,
+				010000000000000000000015 /* StringCatalogReferences.swift */,
 				01000000000000000000000C /* WindowManager.swift */,
 				01000000000000000000000D /* WorkspaceLauncher.swift */,
 				01000000000000000000000E /* main.swift */,
@@ -206,6 +209,7 @@
 				010000000000000000000109 /* OverlayController.swift in Sources */,
 				01000000000000000000010A /* PreferencesWindowController.swift in Sources */,
 				01000000000000000000010B /* Settings.swift in Sources */,
+				010000000000000000000113 /* StringCatalogReferences.swift in Sources */,
 				01000000000000000000010C /* WindowManager.swift in Sources */,
 				01000000000000000000010D /* WorkspaceLauncher.swift in Sources */,
 				01000000000000000000010E /* main.swift in Sources */,
