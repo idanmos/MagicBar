@@ -24,6 +24,7 @@
 		01000000000000000000010F /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 01000000000000000000000F /* AppIcon.icns */; };
 		010000000000000000000110 /* MagicBarIcon.png in Resources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000010 /* MagicBarIcon.png */; };
 		010000000000000000000111 /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000013 /* L10n.swift */; };
+		010000000000000000000112 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000014 /* Localizable.xcstrings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -46,6 +47,7 @@
 		010000000000000000000011 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		010000000000000000000012 /* MagicBar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MagicBar.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		010000000000000000000013 /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
+		010000000000000000000014 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -96,6 +98,7 @@
 			children = (
 				01000000000000000000000F /* AppIcon.icns */,
 				010000000000000000000010 /* MagicBarIcon.png */,
+				010000000000000000000014 /* Localizable.xcstrings */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -180,6 +183,7 @@
 			files = (
 				01000000000000000000010F /* AppIcon.icns in Resources */,
 				010000000000000000000110 /* MagicBarIcon.png in Resources */,
+				010000000000000000000112 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

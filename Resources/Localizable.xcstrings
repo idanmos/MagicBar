@@ -1,0 +1,396 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Add" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "إضافة" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Hinzufügen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Añadir" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ajouter" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הוסף" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Aggiungi" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "追加" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "추가" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Adicionar" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Добавить" } },
+        "zh" : { "stringUnit" : { "state" : "translated", "value" : "添加" } }
+      }
+    },
+    "Add App..." : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "إضافة تطبيق..." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "App hinzufügen..." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Añadir app..." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ajouter une app..." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הוסף אפליקציה..." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Aggiungi app..." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "アプリを追加..." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "앱 추가..." } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Adicionar app..." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Добавить приложение..." } },
+        "zh" : { "stringUnit" : { "state" : "translated", "value" : "添加 App..." } }
+      }
+    },
+    "App language" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لغة التطبيق" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "App-Sprache" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Idioma de la app" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Langue de l’app" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "שפת האפליקציה" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Lingua app" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "アプリの言語" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "앱 언어" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Idioma do app" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Язык приложения" } },
+        "zh" : { "stringUnit" : { "state" : "translated", "value" : "App 语言" } }
+      }
+    },
+    "Apps" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "التطبيقات" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Apps" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Apps" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Apps" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "אפליקציות" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "App" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "アプリ" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "앱" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Apps" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Приложения" } },
+        "zh" : { "stringUnit" : { "state" : "translated", "value" : "App" } }
+      }
+    },
+    "Automatic" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تلقائي" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Automatisch" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Automático" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Automatique" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "אוטומטי" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Automatico" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "自動" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "자동" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Automático" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Авто" } },
+        "zh" : { "stringUnit" : { "state" : "translated", "value" : "自动" } }
+      }
+    },
+    "Bars" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الأشرطة" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Leisten" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Barras" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Barres" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "סרגלים" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Barre" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "バー" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "막대" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Barras" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Панели" } },
+        "zh" : { "stringUnit" : { "state" : "translated", "value" : "栏" } }
+      }
+    },
+    "Choose Application" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "اختر تطبيقًا" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "App auswählen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Elegir aplicación" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Choisir une application" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "בחר אפליקציה" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Scegli applicazione" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "アプリケーションを選択" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "앱 선택" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Escolher aplicativo" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Выбрать приложение" } },
+        "zh" : { "stringUnit" : { "state" : "translated", "value" : "选择应用程序" } }
+      }
+    },
+    "Choose how MagicBar labels menus, settings, and bar controls." : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "اختر كيفية تسمية MagicBar للقوائم والإعدادات وعناصر التحكم." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Wähle, wie MagicBar Menüs, Einstellungen und Leistensteuerungen beschriftet." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Elige cómo MagicBar etiqueta menús, ajustes y controles de la barra." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Choisissez comment MagicBar nomme les menus, réglages et contrôles de barre." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "בחר כיצד MagicBar מציגה תפריטים, הגדרות ובקרות בסרגל." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Scegli come MagicBar etichetta menu, impostazioni e controlli della barra." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "MagicBar のメニュー、設定、バー操作の表示言語を選びます。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "MagicBar의 메뉴, 설정, 막대 컨트롤 표시 언어를 선택합니다." } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Escolha como o MagicBar nomeia menus, ajustes e controles da barra." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Выберите язык подписей меню, настроек и элементов панели MagicBar." } },
+        "zh" : { "stringUnit" : { "state" : "translated", "value" : "选择 MagicBar 菜单、设置和栏控件的显示语言。" } }
+      }
+    },
+    "Classic" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "كلاسيكي" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Klassisch" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Clásico" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Classique" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "קלאסי" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Classico" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "クラシック" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "클래식" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Clássico" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Классика" } },
+        "zh" : { "stringUnit" : { "state" : "translated", "value" : "经典" } }
+      }
+    },
+    "Displays" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الشاشات" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Displays" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Pantallas" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Écrans" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "מסכים" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Schermi" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ディスプレイ" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "디스플레이" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Telas" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Дисплеи" } },
+        "zh" : { "stringUnit" : { "state" : "translated", "value" : "显示器" } }
+      }
+    },
+    "Follow macOS" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "اتباع macOS" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "macOS folgen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Seguir macOS" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Suivre macOS" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "לפי macOS" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Segui macOS" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "macOSに合わせる" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "macOS 따르기" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Seguir macOS" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Как в macOS" } },
+        "zh" : { "stringUnit" : { "state" : "translated", "value" : "跟随 macOS" } }
+      }
+    },
+    "General" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "عام" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Allgemein" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "General" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Général" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "כללי" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Generali" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "一般" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "일반" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Geral" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Основные" } },
+        "zh" : { "stringUnit" : { "state" : "translated", "value" : "通用" } }
+      }
+    },
+    "Glass" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "زجاج" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Glas" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Cristal" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Verre" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "זכוכית" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Vetro" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ガラス" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "글래스" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Vidro" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Стекло" } },
+        "zh" : { "stringUnit" : { "state" : "translated", "value" : "玻璃" } }
+      }
+    },
+    "Language" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "اللغة" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Sprache" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Idioma" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Langue" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "שפה" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Lingua" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "言語" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "언어" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Idioma" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Язык" } },
+        "zh" : { "stringUnit" : { "state" : "translated", "value" : "语言" } }
+      }
+    },
+    "Large" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "كبير" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Groß" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Grande" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Grand" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "גדול" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Grande" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "大" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "크게" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Grande" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Большой" } },
+        "zh" : { "stringUnit" : { "state" : "translated", "value" : "大" } }
+      }
+    },
+    "Medium" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "متوسط" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Mittel" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Mediano" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Moyen" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "בינוני" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Medio" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "中" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "중간" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Médio" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Средний" } },
+        "zh" : { "stringUnit" : { "state" : "translated", "value" : "中" } }
+      }
+    },
+    "Permissions" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الأذونات" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Berechtigungen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Permisos" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Autorisations" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הרשאות" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Permessi" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "権限" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "권한" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Permissões" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Разрешения" } },
+        "zh" : { "stringUnit" : { "state" : "translated", "value" : "权限" } }
+      }
+    },
+    "Preferences..." : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الإعدادات..." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Einstellungen..." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Preferencias..." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Réglages..." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "העדפות..." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Impostazioni..." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "設定..." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "설정..." } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Ajustes..." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Настройки..." } },
+        "zh" : { "stringUnit" : { "state" : "translated", "value" : "设置..." } }
+      }
+    },
+    "Quit MagicBar" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "إنهاء MagicBar" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "MagicBar beenden" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Salir de MagicBar" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Quitter MagicBar" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "צא מ-MagicBar" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Esci da MagicBar" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "MagicBarを終了" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "MagicBar 종료" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Sair do MagicBar" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Завершить MagicBar" } },
+        "zh" : { "stringUnit" : { "state" : "translated", "value" : "退出 MagicBar" } }
+      }
+    },
+    "Remove" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "إزالة" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Entfernen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Eliminar" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Supprimer" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הסר" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Rimuovi" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "削除" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "제거" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Remover" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Удалить" } },
+        "zh" : { "stringUnit" : { "state" : "translated", "value" : "移除" } }
+      }
+    },
+    "Reset" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "إعادة تعيين" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Zurücksetzen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Restablecer" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Réinitialiser" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "אפס" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Reimposta" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "リセット" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "재설정" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Redefinir" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Сбросить" } },
+        "zh" : { "stringUnit" : { "state" : "translated", "value" : "还原" } }
+      }
+    },
+    "Reset Layout" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "إعادة تعيين التخطيط" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Layout zurücksetzen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Restablecer distribución" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Réinitialiser la disposition" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "אפס פריסה" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Reimposta layout" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "レイアウトをリセット" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "레이아웃 재설정" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Redefinir layout" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Сбросить раскладку" } },
+        "zh" : { "stringUnit" : { "state" : "translated", "value" : "还原布局" } }
+      }
+    },
+    "Show Touch Bar" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "إظهار Touch Bar" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Touch Bar anzeigen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Mostrar Touch Bar" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Afficher la Touch Bar" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הצג Touch Bar" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Mostra Touch Bar" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Touch Barを表示" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "Touch Bar 보기" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Mostrar Touch Bar" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Показать Touch Bar" } },
+        "zh" : { "stringUnit" : { "state" : "translated", "value" : "显示 Touch Bar" } }
+      }
+    },
+    "Small" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "صغير" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Klein" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Pequeño" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Petit" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "קטן" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Piccolo" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "小" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "작게" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Pequeno" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Малый" } },
+        "zh" : { "stringUnit" : { "state" : "translated", "value" : "小" } }
+      }
+    },
+    "System Language" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لغة النظام" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Systemsprache" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Idioma del sistema" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Langue du système" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "שפת המערכת" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Lingua di sistema" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "システム言語" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "시스템 언어" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Idioma do sistema" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Язык системы" } },
+        "zh" : { "stringUnit" : { "state" : "translated", "value" : "系统语言" } }
+      }
+    },
+    "Touch Bar" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "Touch Bar" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Touch Bar" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Touch Bar" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Touch Bar" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "Touch Bar" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Touch Bar" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Touch Bar" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "Touch Bar" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Touch Bar" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Touch Bar" } },
+        "zh" : { "stringUnit" : { "state" : "translated", "value" : "Touch Bar" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}
