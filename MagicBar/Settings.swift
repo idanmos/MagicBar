@@ -63,6 +63,7 @@ final class Settings {
     private let compactModeKey = "compactMode"
     private let sizeModeKey = "sizeMode"
     private let touchBarThemeKey = "touchBarTheme"
+    private let languageCodeKey = MagicBarLanguage.defaultsKey
     private let pinnedAppsKey = "pinnedApps"
     private let displayPinnedAppsPrefix = "displayPinnedApps."
     private let displayPositionPrefix = "displayPosition."
@@ -130,6 +131,20 @@ final class Settings {
             return theme
         }
         set { persist(newValue.rawValue, forKey: touchBarThemeKey) }
+    }
+
+    var language: MagicBarLanguage {
+        get {
+            guard
+                let value = defaults.string(forKey: languageCodeKey),
+                let language = MagicBarLanguage(rawValue: value)
+            else {
+                return .system
+            }
+
+            return language
+        }
+        set { persist(newValue.rawValue, forKey: languageCodeKey) }
     }
 
     func resetLayout() {

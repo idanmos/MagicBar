@@ -13,17 +13,19 @@ final class PreferencesWindowController: NSWindowController {
 
     private enum Pane: String, CaseIterable {
         case general = "General"
-        case displays = "Displays"
+        case displays = "Bars"
         case touchBar = "Touch Bar"
         case apps = "Apps"
+        case language = "Language"
         case permissions = "Permissions"
 
         var symbolName: String {
             switch self {
-            case .general: return "gearshape"
-            case .displays: return "display.2"
+            case .general: return "slider.horizontal.3"
+            case .displays: return "rectangle.3.group"
             case .touchBar: return "rectangle.bottomthird.inset.filled"
-            case .apps: return "app.badge"
+            case .apps: return "square.grid.2x2"
+            case .language: return "globe"
             case .permissions: return "lock.shield"
             }
         }
@@ -38,6 +40,7 @@ final class PreferencesWindowController: NSWindowController {
             case .displays: return .systemBlue
             case .touchBar: return .systemPurple
             case .apps: return .systemIndigo
+            case .language: return .systemTeal
             case .permissions: return .systemRed
             }
         }
@@ -52,6 +55,8 @@ final class PreferencesWindowController: NSWindowController {
                 return L10n.text("Style and visibility for contextual controls.")
             case .apps:
                 return L10n.text("Choose pinned apps for each display.")
+            case .language:
+                return L10n.text("Choose the language used by MagicBar.")
             case .permissions:
                 return L10n.text("Accessibility and system control permissions.")
             }
@@ -69,6 +74,7 @@ final class PreferencesWindowController: NSWindowController {
     private let pinnedField = NSTextField()
     private let pinnedPopup = NSPopUpButton()
     private let appsDisplayPopup = NSPopUpButton()
+    private let languagePopup = NSPopUpButton()
     private let contentContainer = NSView()
     private let contentTitle = NSTextField(labelWithString: "")
     private let sidebarStack = NSStackView()
@@ -78,21 +84,12 @@ final class PreferencesWindowController: NSWindowController {
 
     private var sidebarItems: [SidebarItem] {
         [
-            SidebarItem(title: L10n.text("Wi-Fi"), symbolName: "wifi", color: .systemBlue, pane: nil),
-            SidebarItem(title: L10n.text("Bluetooth"), symbolName: "dot.radiowaves.left.and.right", color: .systemBlue, pane: nil),
-            SidebarItem(title: L10n.text("Network"), symbolName: "network", color: .systemBlue, pane: nil),
-            SidebarItem(title: L10n.text("Battery"), symbolName: "battery.100", color: .systemGreen, pane: nil),
             SidebarItem(title: Pane.general.displayName, symbolName: Pane.general.symbolName, color: Pane.general.iconColor, pane: .general),
-            SidebarItem(title: L10n.text("Accessibility"), symbolName: "accessibility", color: .systemBlue, pane: .permissions),
-            SidebarItem(title: L10n.text("Appearance"), symbolName: "circle.lefthalf.filled", color: .black, pane: .touchBar),
-            SidebarItem(title: L10n.text("Desktop & Dock"), symbolName: "dock.rectangle", color: .darkGray, pane: .apps),
             SidebarItem(title: Pane.displays.displayName, symbolName: Pane.displays.symbolName, color: Pane.displays.iconColor, pane: .displays),
-            SidebarItem(title: L10n.text("Menu Bar"), symbolName: "menubar.rectangle", color: .systemGray, pane: nil),
-            SidebarItem(title: L10n.text("Spotlight"), symbolName: "magnifyingglass", color: .systemBlue, pane: nil),
-            SidebarItem(title: L10n.text("Wallpaper"), symbolName: "camera.macro", color: .systemCyan, pane: nil),
-            SidebarItem(title: L10n.text("Notifications"), symbolName: "bell.fill", color: .systemRed, pane: nil),
-            SidebarItem(title: L10n.text("Sound"), symbolName: "speaker.wave.2.fill", color: .systemPink, pane: nil),
-            SidebarItem(title: L10n.text("Focus"), symbolName: "moon.fill", color: .systemPurple, pane: nil)
+            SidebarItem(title: Pane.touchBar.displayName, symbolName: Pane.touchBar.symbolName, color: Pane.touchBar.iconColor, pane: .touchBar),
+            SidebarItem(title: Pane.apps.displayName, symbolName: Pane.apps.symbolName, color: Pane.apps.iconColor, pane: .apps),
+            SidebarItem(title: Pane.language.displayName, symbolName: Pane.language.symbolName, color: Pane.language.iconColor, pane: .language),
+            SidebarItem(title: Pane.permissions.displayName, symbolName: Pane.permissions.symbolName, color: Pane.permissions.iconColor, pane: .permissions)
         ]
     }
 
@@ -378,6 +375,11 @@ final class PreferencesWindowController: NSWindowController {
                 pinnedControls(),
                 pinnedEditor()
             ]))
+        case .language:
+            root.addArrangedSubview(description(selectedPane.subtitle))
+            root.addArrangedSubview(group([
+                languagePicker()
+            ]))
         case .permissions:
             root.addArrangedSubview(group([
                 accessibilityPermissionRow()
@@ -481,6 +483,24 @@ final class PreferencesWindowController: NSWindowController {
         refreshAppsDisplayPopup()
         appsDisplayPopup.widthAnchor.constraint(equalToConstant: 280).isActive = true
         return row(title: L10n.text("Configure bar"), trailing: appsDisplayPopup)
+    }
+
+    private func languagePicker() -> NSView {
+        languagePopup.removeAllItems()
+
+        for language in MagicBarLanguage.allCases {
+            languagePopup.addItem(withTitle: language.displayName)
+            languagePopup.lastItem?.representedObject = language.rawValue
+        }
+
+        if let index = MagicBarLanguage.allCases.firstIndex(of: Settings.shared.language) {
+            languagePopup.selectItem(at: index)
+        }
+
+        languagePopup.target = self
+        languagePopup.action = #selector(languageChanged(_:))
+        languagePopup.widthAnchor.constraint(equalToConstant: 280).isActive = true
+        return row(title: L10n.text("App language"), trailing: languagePopup)
     }
 
     private func pinnedControls() -> NSView {
@@ -650,6 +670,18 @@ final class PreferencesWindowController: NSWindowController {
     @objc private func appsDisplayChanged(_ sender: NSPopUpButton) {
         selectedAppsDisplayKey = sender.selectedItem?.representedObject as? String
         rebuildContent()
+    }
+
+    @objc private func languageChanged(_ sender: NSPopUpButton) {
+        guard
+            let value = sender.selectedItem?.representedObject as? String,
+            let language = MagicBarLanguage(rawValue: value)
+        else { return }
+
+        Settings.shared.language = language
+        rebuildSidebar()
+        rebuildContent()
+        onChange()
     }
 
     @objc private func displayShowChanged(_ sender: NSButton) {
